@@ -1,5 +1,3 @@
-# Builds the Bupe Android app (APK) every time you change index.html.
-# Put this file in your repository at:  .github/workflows/build-apk.yml
 name: Build Bupe APK
 
 on:
@@ -15,10 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the web app files are here
+      - name: Check the files are here
         run: |
-          test -f index.html || { echo "index.html is missing from the main folder of this repository"; exit 1; }
-          test -f icon-512.png || { echo "icon-512.png is missing from the main folder of this repository"; exit 1; }
+          for f in index.html icon-512.png android-project.zip; do
+            test -f "$f" || { echo "$f is missing from the main folder of this repository"; exit 1; }
+          done
 
       - uses: actions/setup-java@v4
         with:
@@ -29,395 +28,46 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Write the Android project
+      - name: Unpack the Android project
+        run: unzip -q android-project.zip -d android
+
+      - name: Add the web app and icons
         run: |
           set -e
-          mkdir -p android/$(dirname app/build.gradle)
-          cat > android/app/build.gradle <<'EOF_BUPE'
-          plugins {
-              id 'com.android.application'
-          }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          A=android/app/src/main
+          mkdir -p $A/assets
+          for f in index.html manifest.webmanifest icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then cp "$f" $A/assets/; fi
+          done
+          mkdir -p $A/res/drawable-nodpi
+          cp icon-512.png $A/res/drawable-nodpi/ic_launcher_fg.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            mkdir -p $A/res/mipmap-$d
+            convert icon-512.png -resize ${s}x${s} $A/res/mipmap-$d/ic_launcher.png
+          done
 
-          android {
-              namespace 'com.lament.bupe'
-              compileSdk 34
+      - name: Install the signing key
+        run: |
+          mkdir -p ~/.android
+          cp android/debug.keystore ~/.android/debug.keystore
 
-              defaultConfig {
-                  applicationId 'com.lament.bupe'
-                  minSdk 26
-                  targetSdk 34
-                  versionCode Integer.parseInt(System.getenv('BUILD_NUMBER') ?: '1')
-                  versionName '1.' + (System.getenv('BUILD_NUMBER') ?: '0')
-              }
+      - name: Make sure the Android tools are ready
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
 
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-                  coreLibraryDesugaringEnabled true
-              }
+      - name: Build the app
+        working-directory: android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: gradle --no-daemon assembleDebug
 
-              packaging {
-                  resources {
-                      excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/INDEX.LIST', 'META-INF/*.kotlin_module']
-                  }
-              }
-          }
-
-          dependencies {
-              implementation 'androidx.webkit:webkit:1.11.0'
-              implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-              implementation 'com.github.TeamNewPipe.NewPipeExtractor:extractor:v0.27.1'
-              coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.0.4'
-          }
-          EOF_BUPE
-          mkdir -p android/$(dirname app/src/main/AndroidManifest.xml)
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF_BUPE'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-
-              <application
-                  android:label="Bupe"
-                  android:icon="@mipmap/ic_launcher"
-                  android:theme="@style/AppTheme"
-                  android:allowBackup="true"
-                  android:usesCleartextTraffic="true">
-
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:launchMode="singleTask"
-                      android:screenOrientation="portrait"
-                      android:windowSoftInputMode="adjustResize"
-                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-
-                  <activity
-                      android:name=".LoginActivity"
-                      android:exported="false"
-                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density" />
-
-                  <service
-                      android:name=".PlayerService"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
-              </application>
-          </manifest>
-          EOF_BUPE
-          mkdir -p android/$(dirname app/src/main/java/com/lament/bupe/LocalProxy.java)
-          cat > android/app/src/main/java/com/lament/bupe/LocalProxy.java <<'EOF_BUPE'
-          package com.lament.bupe;
-
-          import java.io.BufferedInputStream;
-          import java.io.BufferedOutputStream;
-          import java.io.ByteArrayOutputStream;
-          import java.io.IOException;
-          import java.io.InputStream;
-          import java.io.OutputStream;
-          import java.net.InetAddress;
-          import java.net.ServerSocket;
-          import java.net.Socket;
-          import java.nio.charset.StandardCharsets;
-          import java.util.Map;
-          import java.util.UUID;
-          import java.util.concurrent.ConcurrentHashMap;
-          import java.util.regex.Matcher;
-          import java.util.regex.Pattern;
-
-          /**
-           * A tiny helper that lives inside the app. The music player asks it for a song, and it fetches
-           * the audio from YouTube the same way NewPipe does (right headers, seeking, fresh link if the old one expired).
-           */
-          final class LocalProxy {
-              private static final Map<String, String[]> MAP = new ConcurrentHashMap<>();
-              private static final Pattern CLIENT = Pattern.compile("[?&]c=([A-Z0-9_]+)");
-              private static ServerSocket server;
-
-              private LocalProxy() { }
-
-              static synchronized String base() throws IOException {
-                  if (server == null) {
-                      server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
-                      Thread t = new Thread(null, LocalProxy::loop, "bupe-proxy", 1L << 20);
-                      t.setDaemon(true);
-                      t.start();
-                  }
-                  return "http://127.0.0.1:" + server.getLocalPort();
-              }
-
-              static String register(String videoId, String url) {
-                  if (MAP.size() > 300) MAP.clear();
-                  String token = UUID.randomUUID().toString().replace("-", "");
-                  MAP.put(token, new String[]{url, videoId});
-                  return token;
-              }
-
-              private static void loop() {
-                  ServerSocket ss = server;
-                  while (ss != null && !ss.isClosed()) {
-                      try {
-                          final Socket s = ss.accept();
-                          Yt.POOL.execute(() -> handle(s));
-                      } catch (Exception e) {
-                          if (ss.isClosed()) return;
-                      }
-                  }
-              }
-
-              private static String ua(String url) {
-                  Matcher m = CLIENT.matcher(url);
-                  String c = m.find() ? m.group(1) : "";
-                  switch (c) {
-                      case "IOS":
-                          return "com.google.ios.youtube/20.03.02 (iPhone16,2; U; CPU iOS 18_2_1 like Mac OS X;)";
-                      case "ANDROID":
-                          return "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip";
-                      case "ANDROID_VR":
-                          return "com.google.android.apps.youtube.vr.oculus/1.62.27 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip";
-                      default:
-                          return "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0";
-                  }
-              }
-
-              private static okhttp3.Response fetch(String[] e, String range) throws IOException {
-                  okhttp3.Request.Builder b = new okhttp3.Request.Builder()
-                          .url(e[0])
-                          .header("User-Agent", ua(e[0]))
-                          .header("Accept", "*/*");
-                  if (range != null) b.header("Range", range);
-                  return Yt.HTTP.newCall(b.build()).execute();
-              }
-
-              private static String readHead(InputStream in) throws IOException {
-                  ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                  int state = 0;
-                  int ch;
-                  while ((ch = in.read()) != -1) {
-                      bo.write(ch);
-                      if (bo.size() > 16384) return null;
-                      if (ch == '\r' && (state == 0 || state == 2)) {
-                          state++;
-                      } else if (ch == '\n' && (state == 1 || state == 3)) {
-                          state++;
-                          if (state == 4) break;
-                      } else {
-                          state = 0;
-                      }
-                  }
-                  if (state != 4) return null;
-                  return new String(bo.toByteArray(), StandardCharsets.ISO_8859_1);
-              }
-
-              private static void simple(OutputStream out, String status) throws IOException {
-                  String h = "HTTP/1.1 " + status + "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Range\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-                  out.write(h.getBytes(StandardCharsets.ISO_8859_1));
-                  out.flush();
-              }
-
-              private static void handle(Socket s) {
-                  try (Socket sock = s) {
-                      sock.setSoTimeout(30000);
-                      InputStream in = new BufferedInputStream(sock.getInputStream());
-                      OutputStream out = new BufferedOutputStream(sock.getOutputStream());
-                      String req = readHead(in);
-                      if (req == null) return;
-                      String[] lines = req.split("\r\n");
-                      String[] first = lines[0].split(" ");
-                      if (first.length < 2) return;
-                      String range = null;
-                      for (int i = 1; i < lines.length; i++) {
-                          int c = lines[i].indexOf(':');
-                          if (c > 0 && "range".equalsIgnoreCase(lines[i].substring(0, c).trim())) {
-                              range = lines[i].substring(c + 1).trim();
-                          }
-                      }
-                      if ("OPTIONS".equals(first[0])) {
-                          simple(out, "204 No Content");
-                          return;
-                      }
-                      String[] entry = first[1].startsWith("/s/") ? MAP.get(first[1].substring(3)) : null;
-                      if (entry == null) {
-                          simple(out, "404 Not Found");
-                          return;
-                      }
-                      boolean headOnly = "HEAD".equals(first[0]);
-                      okhttp3.Response r = fetch(entry, range);
-                      if (r.code() == 401 || r.code() == 403 || r.code() == 410) {
-                          r.close();
-                          entry[0] = Yt.resolve(entry[1]);
-                          r = fetch(entry, range);
-                      }
-                      try {
-                          StringBuilder sb = new StringBuilder("HTTP/1.1 ").append(r.code()).append(' ')
-                                  .append(r.message().isEmpty() ? "OK" : r.message()).append("\r\n");
-                          String ct = r.header("Content-Type");
-                          sb.append("Content-Type: ").append(ct != null ? ct : "audio/mp4").append("\r\n");
-                          String cl = r.header("Content-Length");
-                          if (cl != null) sb.append("Content-Length: ").append(cl).append("\r\n");
-                          String cr = r.header("Content-Range");
-                          if (cr != null) sb.append("Content-Range: ").append(cr).append("\r\n");
-                          sb.append("Accept-Ranges: bytes\r\n")
-                                  .append("Access-Control-Allow-Origin: *\r\n")
-                                  .append("Access-Control-Expose-Headers: Content-Length, Content-Range\r\n")
-                                  .append("Connection: close\r\n\r\n");
-                          out.write(sb.toString().getBytes(StandardCharsets.ISO_8859_1));
-                          if (!headOnly && r.body() != null) {
-                              InputStream bi = r.body().byteStream();
-                              byte[] buf = new byte[16384];
-                              int n;
-                              while ((n = bi.read(buf)) > 0) out.write(buf, 0, n);
-                          }
-                          out.flush();
-                      } finally {
-                          r.close();
-                      }
-                  } catch (Exception e) {
-                      // the player closed the connection (seek or skip), nothing to do
-                  }
-              }
-          }
-          EOF_BUPE
-          mkdir -p android/$(dirname app/src/main/java/com/lament/bupe/LoginActivity.java)
-          cat > android/app/src/main/java/com/lament/bupe/LoginActivity.java <<'EOF_BUPE'
-          package com.lament.bupe;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.CookieManager;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.Toast;
-
-          /** Google sign-in page. When YouTube Music opens, the sign-in is saved inside the app. */
-          public class LoginActivity extends Activity {
-              @Override protected void onCreate(Bundle saved) {
-                  super.onCreate(saved);
-                  final CookieManager cm = CookieManager.getInstance();
-                  cm.setAcceptCookie(true);
-                  WebView w = new WebView(this);
-                  setContentView(w);
-                  WebSettings s = w.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replace("Version/4.0 ", ""));
-                  cm.setAcceptThirdPartyCookies(w, true);
-                  w.setWebViewClient(new WebViewClient() {
-                      @Override public void onPageFinished(WebView v, String url) {
-                          if (url == null || !url.startsWith("https://music.youtube.com")) return;
-                          String c = cm.getCookie("https://music.youtube.com");
-                          if (c != null && (c.contains("SAPISID=") || c.contains("__Secure-3PAPISID="))) {
-                              Ytm.save(LoginActivity.this, c);
-                              cm.flush();
-                              Toast.makeText(LoginActivity.this, "Signed in", Toast.LENGTH_SHORT).show();
-                              finish();
-                          }
-                      }
-                  });
-                  w.loadUrl("https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F");
-              }
-          }
-          EOF_BUPE
-          mkdir -p android/$(dirname app/src/main/java/com/lament/bupe/MainActivity.java)
-          cat > android/app/src/main/java/com/lament/bupe/MainActivity.java <<'EOF_BUPE'
-          package com.lament.bupe;
-
-          import android.Manifest;
-          import android.app.Activity;
-          import android.app.AlertDialog;
-          import android.content.Intent;
-          import android.content.pm.PackageManager;
-          import android.graphics.Color;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.JsPromptResult;
-          import android.webkit.JsResult;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebResourceResponse;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.EditText;
-
-          import org.json.JSONObject;
-
-          import androidx.webkit.WebViewAssetLoader;
-
-          public class MainActivity extends Activity {
-              static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
-              static MainActivity live;
-              static volatile boolean muted = false;
-
-              WebView web;
-              ValueCallback<Uri[]> picker;
-              String lastState = "";
-              boolean loginOpened = false;
-
-              @Override protected void onCreate(Bundle saved) {
-                  super.onCreate(saved);
-                  live = this;
-                  web = new WebView(this);
-                  web.setBackgroundColor(Color.parseColor("#10160a"));
-                  setContentView(web);
-
-                  WebSettings s = web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-                  s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-                  s.setAllowFileAccess(false);
-
-                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                          .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                          .build();
-
-                  web.setWebViewClient(new WebViewClient() {
-                      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                          return loader.shouldInterceptRequest(r.getUrl());
-                      }
-
-                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                          Uri u = r.getUrl();
-                          if ("appassets.androidplatform.net".equals(u.getHost())) return false;
-                          try {
-                              startActivity(new Intent(Intent.ACTION_VIEW, u));
-                          } catch (Exception e) {
-                              // nothing can open it
-                          }
-                          return true;
-                      }
-                  });
-
-                  web.setWebChromeClient(new WebChromeClient() {
-                      @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                          if (picker != null) picker.onReceiveValue(null);
-                          picker = cb;
-                          try {
-                              startActivityForResult(p.createIntent(), 7);
-                          } catch (Exception e) {
-                              picker = null;
-                              return false;
-                          }
-                          return true;
-                      }
-
-                      @Override public boolean onJsPrompt(WebView v, String url, String msg, String def, final JsPromptResult r) {
-                          final EditText et = new EditText(MainActivity.this);
-                          et.setSingleLine(true);
-                          et.setText(def == null ? "" : def);
-                          new AlertDialog.Builder(MainActivity.this)
-                                  .setMessage(msg)
-  
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Bupe.apk
+          gh release create "v${{ github.run_number }}" Bupe.apk --title "Bupe ${{ github.run_number }}" --notes "Download Bupe.apk and install it on your phone." --target "${{ github.sha }}"
