@@ -10,6 +10,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -48,6 +49,27 @@ jobs:
             mkdir -p $A/res/mipmap-$d
             convert icon-512.png -resize ${s}x${s} $A/res/mipmap-$d/ic_launcher.png
           done
+
+      - name: Wait for the NewPipe engine to be ready
+        run: |
+          B=https://jitpack.io/com/github/TeamNewPipe/NewPipeExtractor/extractor
+          VERSIONS="v0.27.1 v0.27.0 v0.26.5"
+          for v in $VERSIONS; do curl -s -o /dev/null -m 30 "$B/$v/extractor-$v.pom" || true; done
+          for i in $(seq 1 24); do
+            for v in $VERSIONS; do
+              code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$B/$v/extractor-$v.pom" || true)
+              echo "try $i $v -> $code"
+              if [ "$code" = "200" ]; then
+                sed -i "s/v0.27.1/$v/" android/app/build.gradle
+                echo "Using NewPipe engine $v"
+                exit 0
+              fi
+            done
+            sleep 30
+          done
+          echo "The NewPipe engine is not ready on JitPack"
+          for v in $VERSIONS; do echo "--- $v"; curl -s -m 30 "https://jitpack.io/com/github/TeamNewPipe/NewPipeExtractor/$v/build.log" | tail -25; done
+          exit 1
 
       - name: Install the signing key
         run: |
