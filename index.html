@@ -295,7 +295,7 @@ body{font-weight:600;letter-spacing:-.1px;-webkit-font-smoothing:antialiased}
 .card b,.card span{padding:0 3px}
 .mch{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px}
 .mch span{flex:none;padding:8px 15px;border-radius:99px;font-size:12px;font-weight:700;background:var(--gl);border:var(--glb);-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.sd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.sdi{min-width:0;background-repeat:no-repeat!important}
+.sdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.sdi{min-width:0;background-repeat:no-repeat!important}
 .sdi{aspect-ratio:1;border-radius:18px;background-size:cover;background-position:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);display:flex;align-items:flex-end}
 .sdi b{display:block;width:100%;padding:18px 8px 7px;font-size:11px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.72));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{background:var(--gl)!important;border:var(--glb);color:#fff!important;-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
@@ -317,7 +317,7 @@ body{font-weight:600;letter-spacing:-.1px;-webkit-font-smoothing:antialiased}
 #full::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;z-index:-1;pointer-events:none;background:linear-gradient(transparent,hsl(var(--h) calc(40% * var(--sk)) 6% / .92) 70%)}
 .fart:has(#cover.cd){flex:none!important;height:auto!important;padding:calc(64px + env(safe-area-inset-top)) 0 4px!important;display:flex!important;justify-content:center;overflow:visible!important}
 #full .fart #cover.cd{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;width:min(82vw,40vh)!important;margin:0 auto;flex:none;overflow:hidden}
-#full #cover.cd img{transform:scale(1.36)}
+#full .fart #cover.cd img{position:absolute;left:-18%;top:-18%;width:136%;height:136%;max-width:none;max-height:none;transform:none}
 #full:not(.open),#full:not(.open) *{display:none!important}
 .card{position:relative;overflow:hidden}.card .art{position:relative;overflow:hidden;contain:paint}.sh img,#main img{max-width:100%;max-height:100%}
 .finfo{margin-top:4px!important}
@@ -542,7 +542,7 @@ case'more':return sheet(t,d.k);
 case'toggle':return au.paused?au.play():au.pause();
 case'next':return step(1);case'prev':return au.currentTime>3?au.currentTime=0:step(-1);
 case'shuf':shuffle=!shuffle;ui();return view.n=='pl'?draw():0;
-case'rep':repeat=(repeat+1)%3;au.loop=repeat==2;toast(['Repeat off','Repeat all','Repeat one'][repeat]);return ui();
+case'rep':repeat=(repeat+1)%3;au.loop=repeat==2;toast(['Repeat off','Repeat all','Repeat one'][repeat]);ui();natProg();return;
 case'close':closePane();return $('#full').classList.remove('open');
 case'likenow':if(queue[idx]){cur=queue[idx];return act('like',{})}return;
 case'like':{const i=S.liked.findIndex(x=>x.id==cur.id);i<0?S.liked.unshift(pick(cur)):S.liked.splice(i,1);keep();closeSheet();ui();if(view.n!='search')draw();return toast(i<0?'Added to Liked Songs':'Removed from Liked Songs')}
@@ -631,7 +631,9 @@ window.bupeAuth=()=>ytmLoad();
 if(hasNat('ytmStatus')){try{if(BupeNative.ytmStatus())ytmBoot()}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 window.bupeBack=()=>{if(pane){closePane();return true}if($('#sheet').classList.contains('open')){closeSheet();return true}if($('#full').classList.contains('open')){$('#full').classList.remove('open');return true}if($('#splash'))return false;if(view.n!='home'){nav(hist.pop()||{n:'home'});return true}return false};
-window.bupeCmd=c=>{if(c=='toggle')au.paused?au.play():au.pause();else if(c=='next')step(1);else if(c=='prev')step(-1);else if(c=='pause')au.pause()};
+window.bupeCmd=c=>{if(c=='toggle')au.paused?au.play():au.pause();else if(c=='next')step(1);else if(c=='prev')step(-1);else if(c=='pause')au.pause();else if(c=='rep'){repeat=(repeat+1)%3;au.loop=repeat==2;ui();natProg()}else if(c.indexOf('seek:')==0){au.currentTime=Math.max(0,+c.slice(5)/1000)}else if(c.indexOf('by:')==0){au.currentTime=Math.max(0,au.currentTime+(+c.slice(3))/1000)}};
+const natProg=()=>{try{const d=au.duration;if(window.BupeNative&&BupeNative.prog)BupeNative.prog(!au.paused,Math.round((au.currentTime||0)*1000),isFinite(d)?Math.round(d*1000):0,repeat)}catch(e){}};
+['play','pause','seeked','loadedmetadata','durationchange'].forEach(e=>au.addEventListener(e,natProg));setInterval(()=>{if(!au.paused)natProg()},8000);
 async function checkUpdate(){if(!hasNat('appVersion'))return;try{const cur=window.BupeNative.appVersion(),r=await fetch('https://api.github.com/repos/mulundugabani-maker/bupe-app/releases/latest');if(!r.ok)return;const j=await r.json(),n=parseInt(String(j.tag_name).replace(/\D/g,''),10),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));if((cur>=100?n+100:n)>cur&&a){if(hasNat('installApk'))autoUpdate(n,a.browser_download_url);else showUpd(n,a.browser_download_url)}}catch(e){}}
 function showUpd(n,u){if($('#upd'))return;const d=document.createElement('div');d.id='upd';const card=h=>{d.innerHTML='<div class="uc">'+h+'</div>'};
 card('<b>Update available</b><span>Bupe version '+n+' is ready to install.</span><button id="updGo">Update now</button><button id="updNo" class="g">Later</button>');document.body.appendChild(d);
@@ -717,7 +719,12 @@ const MOODS=[
 function moodNow(){const d=new Date(),h=d.getHours(),w=d.getDay();if((w==5||w==6)&&h>=18&&h<24)return{name:'Weekend energy',sub:'Turn it up a little',qs:['Asake','Rema','Tyla','Kizz Daniel','Chef 187','Jemax']};return MOODS.find(x=>h>=x.f&&h<x.t)||MOODS[4]}
 const SLOTMS=8*60000,slotNo=()=>Math.floor(Date.now()/SLOTMS);
 function moodQs(){const m=moodNow(),i=slotNo()%m.qs.length;return{m,a:m.qs[i]+' songs',b:m.qs[(i+2)%m.qs.length]+' songs',an:m.qs[i]}}
-function moodRender(){const{m,a,b,an}=moodQs(),hr=document.querySelector('.hero');if(hr&&hr.dataset.act=='moodplay'){hr.dataset.q=a;const sm=hr.querySelector('small');if(sm)sm.textContent=m.name+' · '+an+' & more';api('search='+encodeURIComponent(a)).then(l=>{const e=$('#hc');if(e)e.innerHTML=l.filter(t=>t.art).slice(0,3).map(t=>`<i style="background-image:url('${hq(t.art,300).replace(/'/g,'%27')}')"></i>`).join('')}).catch(()=>{})}
+
+function okImg(urls,cb){let i=0;const n=()=>{if(i>=urls.length)return;const u=urls[i++],im=new Image();im.onload=()=>{if(im.naturalWidth>120)cb(u);else n()};im.onerror=n;im.src=u};n()}
+function heroTiles(list){const e=$('#hc');if(!e||!list||!list.length)return;if(e.dataset.k==JSON.stringify(list))return;e.dataset.k=JSON.stringify(list);e.innerHTML=list.map(()=>'<i></i>').join('');list.forEach((u,k)=>okImg(u.map(x=>String(x).replace(/'/g,'%27')),g=>{const c=e.children[k];if(c)c.style.backgroundImage="url('"+g+"')"}))}
+function fixArts(root){(root||document).querySelectorAll('.art[style*="sddefault"]:not([data-fx])').forEach(el=>{el.dataset.fx=1;const m=el.style.backgroundImage.match(/url\(["']?([^"')]+)/);if(!m)return;const u=m[1];okImg([u,u.replace('sddefault','hqdefault'),u.replace('sddefault','mqdefault')],g=>{if(g!==u)el.style.backgroundImage="url('"+g+"')"})})}
+try{new MutationObserver(()=>{clearTimeout(window.__fx);window.__fx=setTimeout(()=>fixArts(),120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+function moodRender(){const{m,a,b,an}=moodQs(),hr=document.querySelector('.hero');if(hr&&hr.dataset.act=='moodplay'){hr.dataset.q=a;const sm=hr.querySelector('small');if(sm)sm.textContent=m.name+' · '+an+' & more';heroTiles(ls.get('hcUrls',[]));api('search='+encodeURIComponent(a)).then(l=>{const u=l.filter(t=>t.art).slice(0,3).map(t=>[hq(t.art,300),String(t.art)]);if(u.length){try{ls.set('hcUrls',u)}catch(e){}heroTiles(u)}}).catch(()=>{})}
 const hp=$('#hp');if(hp)hp.textContent=m.name+' · '+m.sub;const mt=$('#mtitle');if(mt)mt.textContent='Suggested for '+m.name.toLowerCase();
 const sh=$('#mshelf');if(sh)api('search='+encodeURIComponent(b)).then(l=>{lists.mood=l;const e=$('#mshelf');if(e)e.innerHTML=l.slice(0,12).map((t,i)=>card(t,'mood',i)).join('')}).catch(()=>{})}
 let lastSlot=slotNo();setInterval(()=>{const n=slotNo();if(n!==lastSlot){lastSlot=n;if($('#mshelf'))moodRender()}},20000);
@@ -732,7 +739,7 @@ let sleepTm=0,sleepEnd=0;
 function sleepSheet(){$('#sheet').innerHTML=`<div class="sc"><div style="font-weight:800;font-size:17px;padding:4px 0 6px">Sleep timer</div>${[15,30,45,60].map(m=>`<button data-act="sleepset" data-m="${m}">${I('moon')}${m} minutes</button>`).join('')}<button data-act="sleepset" data-m="0">${I('x')}${sleepEnd?'Turn off timer':'Cancel'}</button></div>`;$('#sheet').classList.add('open')}
 const MCH=[['Energize','Asake songs'],['Relax','Tems songs'],['Commute','Yo Maps songs'],['Feel good','Rema songs'],['Workout','Burna Boy songs'],['Focus','Johnny Drille songs'],['Party','Chef 187 songs']];
 const moodChips=()=>`<div class="mch">${MCH.map(c=>`<span data-act="moodplay" data-q="${esc(c[1])}">${c[0]}</span>`).join('')}</div>`;
-function speedDial(){const s=ST();let a=Object.values(s.tr||{}).sort((x,y)=>y.n-x.n).map(x=>x.t);const seen={};a=[...a,...S.liked,...S.recent].filter(t=>t&&t.id&&!seen[t.id]&&(seen[t.id]=1)).slice(0,9);if(a.length<3)return'';lists.sd=a;return `<div class="sec"><h2>Speed dial</h2></div><div class="sd">${a.map((t,i)=>`<div class="sdi" data-act="play" data-k="sd" data-i="${i}" style="${artS(t)}"><b>${esc(t.title)}</b></div>`).join('')}</div>`}
+function speedDial(){const s=ST();let a=Object.values(s.tr||{}).sort((x,y)=>y.n-x.n).map(x=>x.t);const seen={};a=[...a,...S.liked,...S.recent].filter(t=>t&&t.id&&!seen[t.id]&&(seen[t.id]=1)).slice(0,9);if(a.length<3)return'';lists.sd=a;return `<div class="sec"><h2>Speed dial</h2></div><div class="sdg">${a.map((t,i)=>`<div class="sdi" data-act="play" data-k="sd" data-i="${i}" style="${artS(t)}"><b>${esc(t.title)}</b></div>`).join('')}</div>`}
 function becauseH(){const s=ST(),ar=Object.entries(s.art||{}).filter(x=>x[0]!='Unknown').sort((x,y)=>y[1].n-x[1].n).slice(0,2);return ar.map((x,i)=>shelf('bc'+i,'Because you listen to '+esc(x[0]),'search='+encodeURIComponent(x[0]+' songs'))).join('')}
 function autoUpdate(n,u){if($('#upb'))return;try{const t=+localStorage.getItem('updTry')||0;if(Date.now()-t<10*60000)return;localStorage.setItem('updTry',Date.now())}catch(e){}
 const d=document.createElement('div');d.id='upb';d.innerHTML='<div class="ub"><div class="ubt"><b>Updating Bupe</b><span id="ust">Starting…</span></div><div class="ubar"><i id="ubi"></i></div></div>';document.body.appendChild(d);
