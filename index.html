@@ -906,7 +906,9 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(165deg,hsl(${hue(d[0])} 70% 45% / .55) 0%,hsl(var(--h) calc(45% * var(--sk)) 5% / .93) 88%),url('${IMG[(i+3)%IMG.length]}')"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r19',v:'',hist:[
+const REL={id:'r21',v:'',hist:[
+[['note','More international songs','If a song is missing, Bupe now also looks for it on JioSaavn (English-language songs only).']],
+[['shield','Fixed thumbnail issue','The notification and widget now show each song\u2019s own cover.']],
 [['heart','Support Bupe','A new Support card in Account shows ways to help keep Bupe free and growing.'],['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. Songs, artists, covers and lengths come in, no login needed.'],
 ['hist','Version history','This screen now shows what is new in this version first, then older versions as you scroll down.']],
 [['shield','Pictures work offline','Song and artist pictures are saved on your phone, so they still show without internet.'],
@@ -1116,16 +1118,24 @@ return l.map(x=>({id:'sc'+x.u,yt:'sc:'+x.u,title:cleanTitle(x.t),rt:x.t,artist:x
 .filter(c=>c.yt.length>6&&!(SC_BAD.test((c.rt||'')+' '+c.artist)&&!SC_BAD.test(asked))&&inWin(c,t)&&overlap(tt,nrm(c.title))>=.5&&(!ta||nrm(c.artist+' '+c.rt).includes(ta)))
 .map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).map(x=>x.c).slice(0,4)}
 async function scBoth(t,asked){const pa=primArt(t.artist);let l=await scCands(t,cleanTitle(t.title)+' '+pa,asked);if(!l.length){const q2=coreTitle(t.title)+' '+pa;if(q2!=cleanTitle(t.title)+' '+pa)l=await scCands(t,q2,asked)}return l}
+async function jsCands(t,q,asked){if(!hasNat('jsSearch'))return[];let l=[];try{l=JSON.parse(await natCall('jsSearch',q))}catch(e){return[]}
+const tt=nrm(coreTitle(t.title)),ta=nrm(primArt(t.artist));
+return l.map(x=>({id:'js'+x.u,yt:x.u,title:cleanTitle(x.t),rt:x.t,artist:x.a,art:String(x.i||'').replace(/'/g,'%27'),d:x.d||0,js:1}))
+.filter(c=>c.yt.length>10&&!(SC_BAD.test((c.rt||'')+' '+c.artist)&&!SC_BAD.test(asked))&&inWin(c,t)&&overlap(tt,nrm(c.title))>=.6&&(!ta||nrm(c.artist+' '+c.rt).includes(ta)))
+.map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).map(x=>x.c).slice(0,3)}
+async function jsBoth(t,asked){const pa=primArt(t.artist);let l=await jsCands(t,cleanTitle(t.title)+' '+pa,asked);if(!l.length){const q2=coreTitle(t.title)+' '+pa;if(q2!=cleanTitle(t.title)+' '+pa)l=await jsCands(t,q2,asked)}return l}
 async function mpCands(t){const asked=(t.title+' '+t.artist+' '+(t.q||'')).toLowerCase(),pa=primArt(t.artist),ct=coreTitle(t.title);
 const pass=async q=>{let l=[];try{l=await yt('search='+enc(q)+'&raw=1')}catch(e){}return(l||[]).filter(c=>c&&c.yt).map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).map(x=>x.c)};
 let l1=await pass(t.artist+' '+t.title);if(!l1.length)l1=await pass(t.title+' '+t.artist+' audio');
 let loose=l1.slice(0,6),good=l1.filter(c=>inWin(c,t));
 if(t.d&&!good.length){const q2=ct+' '+pa;if(q2.trim()&&q2!=t.artist+' '+t.title){const l2=await pass(q2);good=l2.filter(c=>inWin(c,t));if(!loose.length)loose=l2.slice(0,6)}}
 if(t.d&&!good.length){good=await scBoth(t,asked)}
+if(t.d&&!good.length){try{good=await jsBoth(t,asked)}catch(e){}}
 return good.concat(loose.filter(c=>!good.includes(c))).slice(0,8)}
 async function moreCands(t){const asked=(t.title+' '+t.artist+' '+(t.q||'')).toLowerCase(),out=[];
 try{const l=await yt('search='+enc(coreTitle(t.title)+' '+primArt(t.artist))+'&raw=1');(l||[]).filter(c=>c&&c.yt&&inWin(c,t)).map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).slice(0,3).forEach(x=>out.push(x.c))}catch(e){}
 try{(await scBoth(t,asked)).forEach(c=>out.push(c))}catch(e){}
+try{(await jsBoth(t,asked)).forEach(c=>out.push(c))}catch(e){}
 return out}
 window.__mpr=t=>mpResolve(t);
 window.__fb=async function(t){if(!t)return false;t.tried=t.tried||new Set();if(t.yt)t.tried.add(t.yt);
