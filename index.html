@@ -906,8 +906,8 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(165deg,hsl(${hue(d[0])} 70% 45% / .55) 0%,hsl(var(--h) calc(45% * var(--sk)) 5% / .93) 88%),url('${IMG[(i+3)%IMG.length]}')"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r18',v:'',hist:[
-[['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. Songs, artists, covers and lengths come in, no login needed.'],
+const REL={id:'r19',v:'',hist:[
+[['heart','Support Bupe','A new Support card in Account shows ways to help keep Bupe free and growing.'],['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. Songs, artists, covers and lengths come in, no login needed.'],
 ['hist','Version history','This screen now shows what is new in this version first, then older versions as you scroll down.']],
 [['shield','Pictures work offline','Song and artist pictures are saved on your phone, so they still show without internet.'],
 ['note','Smarter skipping','Bupe remembers songs it found, tries harder for missing ones, and stops skipping after 3 misses.']],
@@ -1037,6 +1037,22 @@ loadLib().then(draw).then(function(){setTimeout(function(){window.__splashGo&&wi
 .wnvh::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
 .wnvh em{order:2;font-style:normal;font-size:10px;padding:2px 8px;border-radius:99px;background:hsl(var(--h) 70% 65%);color:#101510;letter-spacing:.04em}
 .wnvh.now{margin-top:6px}.wni.old{opacity:.62}
+
+.supc{display:flex;align-items:center;gap:14px;margin:14px 16px;padding:16px;border-radius:22px;background:linear-gradient(135deg,hsl(var(--h) 60% 26%),hsl(calc(var(--h) + 40) 55% 20%));border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px #0006}
+.supc i{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;color:#ff8fa3}
+.supc div{flex:1;min-width:0}.supc b{display:block;font-size:16px}.supc span{display:block;font-size:12.5px;opacity:.8;margin-top:2px;line-height:1.35}
+.supc em{font-style:normal;font-weight:800;font-size:13px;padding:9px 15px;border-radius:99px;background:#fff;color:#1a0f12;flex:none}
+#sup{position:fixed;top:0;left:0;right:0;bottom:0;z-index:92;background:rgba(5,8,4,.82);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#sup .spc{position:relative;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;padding:26px 20px 20px;border-radius:28px;background:hsl(var(--h) 28% 11%);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px #000a;text-align:center}
+#sup .spx{position:absolute;right:10px;top:10px}
+#sup .sph{width:62px;height:62px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(255,143,163,.16);color:#ff8fa3;animation:hb 1.6s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#sup h2{margin:0 0 8px;font-size:22px;font-weight:900}#sup p{margin:0 0 16px;font-size:14px;line-height:1.5;opacity:.88}
+#sup .sml{text-align:left;margin-bottom:14px}#sup .sm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.07)}
+#sup .sm b{display:block;font-size:15px}#sup .sm span{font-size:13px;opacity:.8}#sup .sml small{display:block;font-size:12px;opacity:.6;line-height:1.4}
+#sup .sl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin-top:8px;text-decoration:none}
+#sup .sfree{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);text-align:left}#sup .sfree b{font-size:13px;opacity:.75;letter-spacing:.04em}
+#sup .sty{margin-top:16px;font-size:13px;opacity:.85}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1352,7 +1368,12 @@ c.forEach(x=>{const h=x.maxHeight||x.height||0;if(x.url&&h>=bh){bh=h;best=x.url}
 const spMeta=(h,p)=>{const m=h.match(new RegExp('<meta[^>]+(?:property|name)="'+p+'"[^>]+content="([^"]*)"','i'))||h.match(new RegExp('<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="'+p+'"','i'));return m?m[1].replace(/&amp;/g,'&').replace(/&#x27;|&#39;/g,"'").replace(/&quot;/g,'"'):''};
 const spTr=(id,title,artist,ms,art)=>({id:'sp'+id,title:String(title||'').trim(),artist:String(artist||'').replace(/ /g,' ').trim(),art:art||'',src:'',dl:'',d:ms>0?Math.round(ms>1000?ms/1000:ms):0,pend:1});
 /* download a Spotify page; returns {h, err} and never throws */
-async function spGet(u){try{return{h:String(await getText(u)||''),err:''}}catch(e){return{h:'',err:String(e&&e.message||e||'')}}}
+async function spGet(u){let err='';
+try{const h=String(await getText(u)||'');if(h)return{h,err:''}}catch(e){err=String(e&&e.message||e||'')}
+/* the app file may be old (address blocked) or Spotify may refuse: try public fetch helpers from the page itself */
+const px=[x=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(x),x=>'https://corsproxy.io/?url='+encodeURIComponent(x),x=>'https://api.allorigins.win/raw?url='+encodeURIComponent(x)];
+for(const f of px){try{const r=await raceT(fetch(f(u)),12000);if(!r||!r.ok)continue;const h=await r.text();if(h&&h.length>400&&/spotify/i.test(h))return{h,err:''}}catch(e){}}
+return{h:'',err}}
 /* every JSON block that a Spotify page carries */
 function spJsons(h){const out=[];const re=/<script[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/gi;let m;while((m=re.exec(h))){const s=m[1].trim();let o=null;try{o=JSON.parse(s)}catch(e){try{o=JSON.parse(decodeURIComponent(s))}catch(e2){try{o=JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e3){}}}if(o)out.push(o)}return out}
 /* walk any JSON and collect tracks, whatever the nesting */
@@ -1387,7 +1408,7 @@ const all=(w.h||'')+(page?page.h:'');
 if(!name)name=spMeta(all,'og:title')||'Spotify '+p.k;if(!cover)cover=spMeta(all,'og:image');
 if(p.k=='album'&&cover)tr.forEach(t=>{if(!t.art)t.art=cover});
 if(!tr.length){const er=(w.err+' '+(page?page.err:''));
-if(/Blocked address/i.test(er))throw new Error('Please install the newest Bupe update (the app file too), then try again.');
+if(/Blocked address/i.test(er))throw new Error('Could not reach Spotify. Check your internet and try again.');
 if(/Error (4\d\d|5\d\d)/.test(er))throw new Error('Spotify refused the request ('+(er.match(/Error (\d+)/)||[])[1]+'). Try again in a moment.');
 if(!all.trim())throw new Error('Could not reach Spotify. Check your internet.');
 throw new Error('Spotify’s page had no songs. Is the link public?')}
@@ -1411,7 +1432,27 @@ filt='pl';nav({n:'pl',id:s.p.id});spCovers(s.p).catch(()=>{})}
 catch(e){st(String(e&&e.message||'Could not import').slice(0,120));busy=0;$('#spg').disabled=false}};
 setTimeout(()=>inp.focus(),200)}
 {const _lv=libV;libV=function(){let h=_lv();return h.replace('<div class="lchips">','<div class="spi" data-act="spimp"><i>'+I('dl',20)+'</i><span><b>Import from Spotify</b><small>Paste a song or playlist link</small></span></div><div class="lchips">')}}
+
+/* ---------- Support Bupe (donate) ---------- */
+/* Fill these in to show payment options. Leave a method empty to hide it. */
+const SUPPORT={
+ name:'Lament Mulundu',
+ methods:[ {label:'Airtel Money',num:'0571 459 131',copy:'0571459131'} ],
+ link:'' /* e.g. a PayPal or Buy Me a Coffee link */
+};
+function supUI(){if($('#sup'))return;const d=document.createElement('div');d.id='sup';
+const pay=SUPPORT.methods.filter(m=>m.num).map((m,i)=>`<div class="sm"><div><b>${esc(m.label)}</b><span>${esc(m.num)}${SUPPORT.name?' · '+esc(SUPPORT.name):''}</span></div><button class="btn g" data-cp="${esc(m.copy||m.num)}">Copy</button></div>`).join('');
+const link=SUPPORT.link?`<a class="btn sl" href="${esc(SUPPORT.link)}" target="_blank" rel="noopener">${I('heart',18)} Donate online</a>`:'';
+const wa='https://wa.me/?text='+encodeURIComponent('Try Bupe, a free music app made in Zambia: '+APPLINK);
+d.innerHTML=`<div class="spc"><button class="ic spx" aria-label="Close">${I('x',22)}</button><div class="sph">${I('heart',30)}</div><h2>Support Bupe</h2><p>Bupe is free for everyone and made by one person. If it brings you joy, you can help keep it growing. Every kwacha counts, and so does a kind word.</p>
+${pay?`<div class="sml">${pay}<small>Open your mobile money, send to the number above, and you’re done. Thank you!</small></div>`:''}${link}
+<div class="sfree"><b>Free ways to help</b><a class="btn g sl" href="${wa}" target="_blank" rel="noopener">Share Bupe on WhatsApp</a><button class="btn g sl" id="supcp">Copy the Bupe link</button></div>
+<div class="sty">With love,<br><b>Lament</b> ${I('heart',14)}</div></div>`;
+document.body.appendChild(d);d.querySelector('.spx').onclick=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)d.remove()});
+d.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>cp2(b.dataset.cp));$('#supcp').onclick=()=>cp2(APPLINK)}
+{const _a2=acctV;acctV=function(){let h=_a2();const i=h.indexOf('<div class="al" data-act="chkupd"');const card=`<div class="supc" data-act="support"><i>${I('heart',26)}</i><div><b>Support Bupe</b><span>Free for everyone, made with love. Help keep it going.</span></div><em>Support</em></div>`;return i>-1?h.slice(0,i)+card+h.slice(i):h+card}}
 {const _act=act;act=function(a,d,b){switch(a){
+case'support':return supUI();
 case'spimp':return spUI();
 case'album':return openAlbum(d);
 case'dlone':return dlOneBtn(d,b);
