@@ -906,19 +906,29 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(165deg,hsl(${hue(d[0])} 70% 45% / .55) 0%,hsl(var(--h) calc(45% * var(--sk)) 5% / .93) 88%),url('${IMG[(i+3)%IMG.length]}')"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r17',v:'',items:[
-['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. No login. Bupe finds the audio for you.'],
-['shield','Pictures work offline','Song and artist pictures are saved on your phone, so they still show without internet.'],
-['note','Smarter skipping','Bupe remembers songs it found, tries harder for missing ones, and stops skipping after 3 misses.'],
-['dl','Update screen','When a new version is ready, a clear screen shows what is new and downloads it for you.'],
+const REL={id:'r18',v:'',hist:[
+[['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. Songs, artists, covers and lengths come in, no login needed.'],
+['hist','Version history','This screen now shows what is new in this version first, then older versions as you scroll down.']],
+[['shield','Pictures work offline','Song and artist pictures are saved on your phone, so they still show without internet.'],
+['note','Smarter skipping','Bupe remembers songs it found, tries harder for missing ones, and stops skipping after 3 misses.']],
+[['dl','Update screen','When a new version is ready, a clear screen shows what is new and downloads it for you.'],
 ['user','YouTube Music artists','Local artists get a real photo, their albums and the right songs from YouTube Music.'],
 ['note','More songs found','If YouTube blocks a song, Bupe tries SoundCloud and a looser search before skipping.'],
-['play','Better sound','Best quality by default. Data saver now uses much less data for music too.'],
-['share','Wrapped, slide by slide','Your year in music as stories. Tap to move on, hold to pause.'],
-['note','Synced lyrics','Lyrics glow and scroll along with the song.']]};
+['play','Better sound','Best quality by default. Data saver now uses much less data for music too.']],
+[['share','Wrapped, slide by slide','Your year in music as stories. Tap to move on, hold to pause.'],
+['note','Synced lyrics','Lyrics glow and scroll along with the song.'],
+['play','Faster, quieter play','No more "Finding the best audio" message, a smoother opening screen, and stuck songs recover on their own.'],
+['dl','Older phones','Bupe now installs on Android 5.0 and up.']],
+[['dl','Reliable updates','Updates retry by themselves and carry on where they stopped.'],
+['play','Auto music engine','Deezer and YouTube work together, with a Music source switch and Data saver.'],
+['user','Artist and album pages','Spotify-style pages for artists and albums.'],
+['share','Story cards','Share your Wrapped and Now Playing as pictures.']]]};
+REL.items=REL.hist[0];
 function fmtVer(n){n=+n;return n?(n/10).toFixed(1):''}
 function relVer(){try{if(hasNat('appVersion')){const c=+BupeNative.appVersion();if(c)return fmtVer(c>=100?c-100:c)}}catch(e){}return REL.v}
-function showWhatsNew(){if($('#wn'))return;const v=relVer(),d=document.createElement('div');d.id='wn';d.innerHTML=`<div class="wnc"><div class="wnh"><img src="icon-512.png" alt=""><div><b>What\u2019s new</b><span class="wnv">${v?'Version '+esc(v):'New update'}</span></div></div><div class="wnl">${REL.items.map(i=>`<div class="wni"><i>${I(i[0],20)}</i><div><b>${esc(i[1])}</b><span>${esc(i[2])}</span></div></div>`).join('')}</div><div class="wnf"><p>With love,<br><b>Lament</b> ${I('heart',14)}</p><button class="btn" id="wnok">Okay</button></div></div>`;document.body.appendChild(d);$('#wnok').onclick=()=>{try{localStorage.setItem('whatsnew',REL.id)}catch(e){}d.classList.add('out');setTimeout(()=>d.remove(),300)}}
+function showWhatsNew(){if($('#wn'))return;const v=relVer(),n=(function(){try{if(hasNat('appVersion')){const c=+BupeNative.appVersion();if(c)return c>=100?c-100:c}}catch(e){}return 0})(),d=document.createElement('div');d.id='wn';
+const grp=(g,k)=>{const num=n-k,lab=num>=1?'Version '+fmtVer(num):(k?'Earlier':'This version');return `<div class="wnvh${k?'':' now'}"><span>${esc(lab)}</span>${k?'':'<em>New</em>'}</div>`+g.map(i=>`<div class="wni${k?' old':''}"><i>${I(i[0],20)}</i><div><b>${esc(i[1])}</b><span>${esc(i[2])}</span></div></div>`).join('')};
+d.innerHTML=`<div class="wnc"><div class="wnh"><img src="icon-512.png" alt=""><div><b>What\u2019s new</b><span class="wnv">${v?'Version '+esc(v):'New update'}</span></div></div><div class="wnl">${REL.hist.map(grp).join('')}</div><div class="wnf"><p>With love,<br><b>Lament</b> ${I('heart',14)}</p><button class="btn" id="wnok">Okay</button></div></div>`;document.body.appendChild(d);$('#wnok').onclick=()=>{try{localStorage.setItem('whatsnew',REL.id)}catch(e){}d.classList.add('out');setTimeout(()=>d.remove(),300)}}
 (function(){try{if(!localStorage.getItem('onb')){localStorage.setItem('whatsnew',REL.id);return}if(localStorage.getItem('whatsnew')===REL.id)return}catch(e){return}setTimeout(showWhatsNew,1600)})();
 // ---- v7: share + search suggestions
 Object.assign(P,{hist:"M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",fill:"M5 15h2V8.41L18.59 20 20 18.59 8.41 7H15V5H5z"});
@@ -1022,6 +1032,11 @@ loadLib().then(draw).then(function(){setTimeout(function(){window.__splashGo&&wi
 #spi input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;font-size:14px}
 #spi .spr{display:flex;gap:10px;margin-top:12px}#spi .spr .btn{flex:1}
 #spi .sps{min-height:20px;margin-top:12px;font-size:13px;color:var(--g)}#spi small{display:block;opacity:.6;font-size:12px;margin-top:6px;line-height:1.4}
+
+.wnvh{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.wnvh::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.wnvh em{order:2;font-style:normal;font-size:10px;padding:2px 8px;border-radius:99px;background:hsl(var(--h) 70% 65%);color:#101510;letter-spacing:.04em}
+.wnvh.now{margin-top:6px}.wni.old{opacity:.62}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
