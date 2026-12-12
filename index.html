@@ -906,7 +906,8 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(165deg,hsl(${hue(d[0])} 70% 45% / .55) 0%,hsl(var(--h) calc(45% * var(--sk)) 5% / .93) 88%),url('${IMG[(i+3)%IMG.length]}')"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r16',v:'',items:[
+const REL={id:'r17',v:'',items:[
+['plus','Import from Spotify','Paste a Spotify song or playlist link in Library. No login. Bupe finds the audio for you.'],
 ['shield','Pictures work offline','Song and artist pictures are saved on your phone, so they still show without internet.'],
 ['note','Smarter skipping','Bupe remembers songs it found, tries harder for missing ones, and stops skipping after 3 misses.'],
 ['dl','Update screen','When a new version is ready, a clear screen shows what is new and downloads it for you.'],
@@ -1010,6 +1011,17 @@ loadLib().then(draw).then(function(){setTimeout(function(){window.__splashGo&&wi
 #upb .ubl{background:none;border:0;color:var(--m);font-size:13px;margin-top:14px;padding:8px}
 #upb .ulv{font-size:12px;opacity:.55;margin-top:4px}
 #upb .ubr{margin-top:12px;gap:10px;justify-content:center}
+
+.spi{display:flex;align-items:center;gap:12px;margin:0 16px 12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.spi i{width:38px;height:38px;border-radius:12px;background:#1db954;color:#06210f;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal}
+.spi b{display:block;font-size:15px}.spi small{color:var(--m);font-size:12px}
+#spi{position:fixed;top:0;left:0;right:0;bottom:0;z-index:92;background:rgba(5,8,4,.8);display:flex;align-items:center;justify-content:center;padding:20px}
+#spi .spc{position:relative;width:100%;max-width:380px;padding:24px 20px 18px;border-radius:26px;background:hsl(var(--h) 28% 11%);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px #000a}
+#spi h2{margin:0 0 8px;font-size:21px;font-weight:900}#spi p{margin:0 0 14px;font-size:14px;line-height:1.45;opacity:.85}
+#spi .spx{position:absolute;right:10px;top:10px}
+#spi input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;font-size:14px}
+#spi .spr{display:flex;gap:10px;margin-top:12px}#spi .spr .btn{flex:1}
+#spi .sps{min-height:20px;margin-top:12px;font-size:13px;color:var(--g)}#spi small{display:block;opacity:.6;font-size:12px;margin-top:6px;line-height:1.4}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1317,7 +1329,53 @@ addEventListener('online',()=>{if(U.out||U.st=='err')checkNow(false)});
 {const _acct=acctV;acctV=function(){let h=_acct();const i=h.indexOf('<div class="madeby">');const row=`<div class="al" data-act="chkupd" id="updrow">${I('dl',24)}<div class="meta"><b>Check for updates</b><span id="updst">${esc(updText())}</span></div></div>`;return i>-1?h.slice(0,i)+row+h.slice(i):h+row}}
 
 /* ---------- actions ---------- */
+
+/* ---------- Import from Spotify (public links, no login) ---------- */
+const spId=u=>{const m=String(u||'').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|playlist|album)\/([A-Za-z0-9]{22})/);return m?{k:m[1],id:m[2]}:null};
+const spImg=e=>{let best='',bh=-1;const c=[];if(e){[e.coverArt&&e.coverArt.sources,e.visualIdentity&&e.visualIdentity.image,e.images,e.image].forEach(a=>{if(Array.isArray(a))a.forEach(x=>c.push(x))})}
+c.forEach(x=>{const h=x.maxHeight||x.height||0;if(x.url&&h>=bh){bh=h;best=x.url}});return best};
+const spDeepEntity=o=>{if(!o||typeof o!='object')return null;if(o.trackList||(o.artists&&o.name&&o.duration!=null))return o;for(const k in o){const r=spDeepEntity(o[k]);if(r)return r}return null};
+const spMeta=(h,p)=>{const m=h.match(new RegExp('<meta[^>]+(?:property|name)="'+p+'"[^>]+content="([^"]*)"','i'))||h.match(new RegExp('<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="'+p+'"','i'));return m?m[1].replace(/&amp;/g,'&').replace(/&#x27;|&#39;/g,"'").replace(/&quot;/g,'"'):''};
+const spTr=(id,title,artist,ms,art)=>({id:'sp'+id,title:String(title||'').trim(),artist:String(artist||'').replace(/ /g,' ').trim(),art:art||'',src:'',dl:'',d:ms>0?Math.round(ms>1000?ms/1000:ms):0,pend:1});
+async function spPage(k,id){let h='';try{h=await getText('https://open.spotify.com/embed/'+k+'/'+id)}catch(e){}
+let e=null;const m=h&&h.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);if(m){try{e=spDeepEntity(JSON.parse(m[1]))}catch(x){}}
+return{h,e}}
+async function spTrack(id){const {e}=await spPage('track',id);
+if(e&&e.name){return spTr(id,e.name,(e.artists||[]).map(a=>a.name).join(', ')||e.subtitle||'',e.duration||e.duration_ms||0,spImg(e))}
+let h='';try{h=await getText('https://open.spotify.com/track/'+id)}catch(x){}
+const t=spMeta(h,'og:title'),dsc=spMeta(h,'og:description'),du=+spMeta(h,'music:duration')||0;
+if(!t)throw new Error('Could not read this song');
+return spTr(id,t,(dsc.split(/\s*[·•]\s*/)[0]||'').replace(/^Listen to .* on Spotify\.?$/i,''),du*1000,spMeta(h,'og:image'))}
+async function spImport(url,prog){const p=spId(url);if(!p)throw new Error('Paste a full link like open.spotify.com/playlist/…');
+if(p.k=='track'){const t=await spTrack(p.id);return{name:'Imported from Spotify',tracks:[t],single:1,key:'single'}}
+const {h,e}=await spPage(p.k,p.id);let name=(e&&(e.name||e.title))||spMeta(h,'og:title')||'Spotify playlist',cover=spImg(e)||spMeta(h,'og:image'),tr=[];
+if(e&&Array.isArray(e.trackList)){tr=e.trackList.filter(x=>x&&x.uri&&/:track:/.test(x.uri)&&x.title).map(x=>spTr(String(x.uri).split(':').pop(),x.title,x.subtitle,x.duration||0,p.k=='album'?cover:''))}
+if(!tr.length){let page='';try{page=await getText('https://open.spotify.com/'+p.k+'/'+p.id)}catch(x){}
+const ids=[...new Set((page.match(/open\.spotify\.com\/track\/([A-Za-z0-9]{22})/g)||[]).map(s=>s.slice(-22)))].slice(0,100);if(!name||name=='Spotify playlist')name=spMeta(page,'og:title')||name;cover=cover||spMeta(page,'og:image');
+let n=0;const q=ids.slice();await Promise.all(Array.from({length:4},async()=>{while(q.length){const i=q.shift();try{tr.push(await spTrack(i))}catch(x){}if(prog)prog(++n,ids.length)}}))}
+if(!tr.length)throw new Error('No songs found. Is the link public?');
+return{name:String(name).replace(/\s*\|\s*Spotify\s*$/i,'').slice(0,60),tracks:tr,cover,key:p.id}}
+async function spCovers(pl){let n=0;const todo=pl.tracks.filter(t=>t.sp!==0&&!t.art&&t.pend).slice(0,100),q=todo.slice();let ch=0;
+await Promise.all(Array.from({length:3},async()=>{while(q.length&&Date.now()>=dzBad){const t=q.shift();try{const j=await dz('/search/track?q='+enc(t.title+' '+primArt(t.artist))+'&limit=3',3600000);const x=(j.data||[]).find(r=>overlap(nrm(coreTitle(t.title)),nrm(coreTitle(r.title)))>=.6);if(x){const c=dzCover(x.album);if(c){t.art=c;ch++}}}catch(e){}if(++n%10==0&&ch){keep();if(view.n=='lib'||view.n=='home')draw()}}}));
+if(ch){keep();if(view.n=='lib'||view.n=='home'||(view.n=='pl'&&view.id==pl.id))draw()}}
+window.__spImport=spImport;
+function spSave(r){let p=S.pls.find(x=>r.single?x.name==='Imported from Spotify':x.sp===r.key);const had=!!p;
+if(!p){p={id:'p'+Date.now(),name:r.name,tracks:[]};if(!r.single)p.sp=r.key;S.pls.unshift(p)}
+let add=0;r.tracks.forEach(t=>{if(!p.tracks.some(x=>x.id==t.id)){p.tracks.push(t);add++}});if(!r.single&&r.cover&&!p.cover)p.cover=r.cover;keep();return{p,add,had}}
+function spUI(){if($('#spi'))return;const d=document.createElement('div');d.id='spi';
+d.innerHTML=`<div class="spc"><button class="ic spx" aria-label="Close">${I('x',22)}</button><h2>Import from Spotify</h2><p>Paste a song or playlist link from Spotify. No login needed. The playlist must be public.</p><input id="spu" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="spr"><button class="btn g" id="spp">Paste</button><button class="btn" id="spg">Import</button></div><div class="sps" id="sps"></div><small>Songs play from YouTube Music, YouTube or SoundCloud, matched by name and length.</small></div>`;
+document.body.appendChild(d);const st=m=>{$('#sps').textContent=m},inp=$('#spu');let busy=0;
+d.querySelector('.spx').onclick=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)d.remove()});
+$('#spp').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){inp.value=t.trim();st('')}else st('Clipboard is empty')}catch(e){st('Could not read the clipboard. Long-press the box and paste.')}};
+$('#spg').onclick=async()=>{if(busy)return;const u=inp.value.trim();if(!spId(u))return st('That does not look like a Spotify song or playlist link.');
+busy=1;$('#spg').disabled=true;st('Reading Spotify…');
+try{const r=await spImport(u,(a,b)=>st('Reading songs '+a+' of '+b+'…'));const s=spSave(r);d.remove();toast(r.single?(s.add?'Added to “Imported from Spotify”':'Already in your playlist'):(s.had?s.add+' new songs added to “'+s.p.name+'”':'Imported '+r.tracks.length+' songs'));
+filt='pl';nav({n:'pl',id:s.p.id});spCovers(s.p).catch(()=>{})}
+catch(e){st(String(e&&e.message||'Could not import').slice(0,120));busy=0;$('#spg').disabled=false}};
+setTimeout(()=>inp.focus(),200)}
+{const _lv=libV;libV=function(){let h=_lv();return h.replace('<div class="lchips">','<div class="spi" data-act="spimp"><i>'+I('dl',20)+'</i><span><b>Import from Spotify</b><small>Paste a song or playlist link</small></span></div><div class="lchips">')}}
 {const _act=act;act=function(a,d,b){switch(a){
+case'spimp':return spUI();
 case'album':return openAlbum(d);
 case'dlone':return dlOneBtn(d,b);
 case'setauto':ls.set('auto',true);S.src='yt';ls.set('src2','yt');cache={};closeSheet();draw();return toast('Auto is on');
