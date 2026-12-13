@@ -1,8 +1,12 @@
 name: Build Bupe APK
 
 on:
-  push:
-  workflow_dispatch:
+    push:
+    paths-ignore:
+      - 'announce.json'
+      - 'featured/**'
+      - 'docs/**'
+      - 'index.html'
 
 permissions:
   contents: write
