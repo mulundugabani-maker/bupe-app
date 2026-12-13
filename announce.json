@@ -1,10 +1,16 @@
 {
-  "id": "a1",
-  "title": "Welcome to Bupe",
-  "text": "Thank you for using Bupe. More features are coming soon.",
+  "id": "amxmhe3ce",
+  "title": "",
+  "text": "",
   "button": "",
   "url": "",
-  "until": "2027-12-31",
-  "counter": "",
-  "feature": { "name": "", "note": "" }
+  "until": "2099-12-31",
+  "counter": "bupe",
+  "feature": {
+    "name": "",
+    "note": "",
+    "img": "",
+    "song": "",
+    "songTitle": ""
+  }
 }
