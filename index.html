@@ -739,7 +739,7 @@ function ytmShelves(j){const out=[];walk(j,(k,v)=>{if(k!='musicCarouselShelfRend
 else if(c.musicTwoRowItemRenderer){const x=ytmCard(c.musicTwoRowItemRenderer);if(!x)return;if(x.kind=='song'){x.song.qi=songs.length;songs.push(x.song);items.push(x.song)}else{ytmNames[x.bid]=x.title;items.push({list:x.bid,title:x.title,artist:x.sub,art:x.art,id:'L'+x.bid})}}});
 if(items.length&&title)out.push({title,items,songs})});return out}
 const ytmList=async bid=>ytmSongs(await ytmCall('browse',{browseId:bid=='liked'?'FEmusic_liked_videos':bid}));
-async function ytmLoad(silent){if(!hasNat('ytmPost'))return true;
+async function ytmLoad0(silent){if(!hasNat('ytmPost'))return true;
 try{const a=await ytmCall('account/account_menu',{});let h=null;walk(a,(k,v)=>{if(!h&&k=='activeAccountHeaderRenderer')h=v});if(!h)throw new Error('Not signed in');
 ytm={name:txt(h.accountName)||'You',photo:big(thumbs(h.accountPhoto))};draw();
 const r=await Promise.allSettled([ytmCall('browse',{browseId:'FEmusic_liked_playlists'}),ytmCall('browse',{browseId:'FEmusic_home'})]);
@@ -748,10 +748,22 @@ if(r[1].status=='fulfilled'){ytmSh=ytmShelves(r[1].value).slice(0,8);ytmSh.forEa
 draw();return true}catch(e){const m=String(e&&e.message||'');const ex=/expired|Not signed/i.test(m);if(ex){ytm=null}if(!silent)toast('YouTube Music: '+m.slice(0,120));return ex?true:false}}
 async function ytmBoot(){for(const w of[0,4000,12000]){if(w)await new Promise(r=>setTimeout(r,w));if(await ytmLoad(true))return}}
 const ycard=(t,k)=>t.list?`<div class="card" data-act="go" data-id="ytm:${esc(t.list)}">${artH(t,'art',40)}<b style="border-left:2px solid hsl(${hue(t.title)} 80% 60%);padding-left:7px">${esc(t.title)}</b><span>${esc(t.artist)}</span></div>`:card(t,k,t.qi);
-const ytmHome=()=>!ytm||!ytmSh.length?'':ytmSh.map((s,si)=>`<h2>${esc(s.title)}</h2><div class="sh">${s.items.map(t=>ycard(t,'yh'+si)).join('')}</div>`).join('');
+const ytmHome=()=>{if(!hasNat('ytmPost'))return'';const st=window.__yS;if(!ytm&&st!='connecting'&&st!='err')return'';
+const ok=st=='ok'&&ytm,cls=ok?'ok':st=='err'?'bad':'wait',nm=ytm?esc(ytm.name):'YouTube Music',
+sub=ok?[ytmPl.length?ytmPl.length+' playlists':'',ytmSh.length?ytmSh.length+' mixes':''].filter(Boolean).join(' \u00b7 ')||'Your library is synced':st=='err'?'Could not connect. Tap to try again.':'Connecting\u2026',
+pill=ok?'Connected':st=='err'?'Retry':'Syncing',
+av=ytm&&ytm.photo?`<img alt="" src="${esc(ytm.photo)}">`:I('note',22);
+const head=`<div class="yhd ${cls}"${st=='err'?' data-act="ytmretry"':''}><div class="yav">${av}<i class="ydot ${cls}"></i></div><div class="ytx"><small>YOUTUBE MUSIC</small><b>${nm}</b><span>${sub}</span></div><span class="ypill ${cls}">${pill}</span></div>`;
+const pl=ytmPl.length?`<div class="sec"><h2>Your YouTube Music playlists</h2><span class="ybadge">YT Music</span></div><div class="sh">${ytmPl.slice(0,12).map(p=>ycard({list:p.bid,title:p.title,artist:p.sub,art:p.art,id:'L'+p.bid},'ypl')).join('')}</div>`:'';
+const sh=ytmSh.map((s,si)=>`<div class="sec"><h2>${esc(s.title)}</h2><span class="ybadge">YT Music</span></div><div class="sh">${s.items.map(t=>ycard(t,'yh'+si)).join('')}</div>`).join('');
+return head+pl+sh};
 const ytmLib=()=>!ytm?'':`<div class="sec"><h2>YouTube Music</h2><span class="see">${ytmPl.length}</span></div><div class="pg"><div class="pc" data-act="go" data-id="ytm:liked"><div class="cv nw" style="border:0;background:linear-gradient(135deg,hsl(calc(var(--h) - 8) calc(100.0% * var(--sk)) 80.0%),hsl(calc(var(--h) + 4) calc(14% * var(--sk)) 17.6%));color:hsl(calc(var(--h) + 10) calc(6.8% * var(--sk)) 6.3%)">${I('heart',40)}</div><b>Liked music</b><span>YouTube Music</span></div>${ytmPl.map(p=>`<div class="pc" data-act="go" data-id="ytm:${esc(p.bid)}"><div class="cv" style="display:block">${artH(p,'art2',40)}</div><b>${esc(p.title)}</b><span>${esc(p.sub)}</span></div>`).join('')}</div>`;
-const ytmBtn=()=>!hasNat('ytmLogin')?'':ytm?`<button data-act="ytmout"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">${esc(ytm.name)}</b><small style="color:var(--m)">Signed in to YouTube Music. Tap to sign out.</small></span></button>`:`<button data-act="ytmin"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">Sign in to YouTube Music</b><small style="color:var(--m)">Shows your liked music, playlists and mixes.</small></span></button>`;
+const ytmBtn=()=>!hasNat('ytmLogin')?'':ytm?`<button data-act="ytmout"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">${esc(ytm.name)}</b><small style="color:var(--m)"><i class="ydot ok" style="display:inline-block;margin-right:6px;vertical-align:middle"></i>Connected to YouTube Music. Tap to sign out.</small></span></button>`:`<button data-act="ytmin"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">Sign in to YouTube Music</b><small style="color:var(--m)">Shows your liked music, playlists and mixes.</small></span></button>`;
 window.bupeAuth=()=>ytmLoad();
+async function ytmLoad(silent){if(!window.__yS)window.__yS='connecting';let ok=false;try{ok=await ytmLoad0(silent)}catch(e){}
+if(ok===true&&ytm){window.__yS='ok';ls.set('ytmc',{ytm,sh:ytmSh,pl:ytmPl.slice(0,30)})}else if(ok===true){window.__yS='out';ls.set('ytmc',null)}else window.__yS='err';
+try{if(view.n=='home')draw()}catch(e){}return ok}
+try{if(hasNat('ytmStatus')&&BupeNative.ytmStatus()){window.__yS='connecting';const c=ls.get('ytmc',null);if(c&&c.ytm){ytm=c.ytm;ytmSh=c.sh||[];ytmPl=c.pl||[];ytmSh.forEach((s,i)=>lists['yh'+i]=s.songs)}}}catch(e){}
 if(hasNat('ytmStatus')){try{if(BupeNative.ytmStatus())ytmBoot()}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 window.bupeBack=()=>{if(pane){closePane();return true}if($('#sheet').classList.contains('open')){closeSheet();return true}if($('#full').classList.contains('open')){$('#full').classList.remove('open');return true}if($('#splash'))return false;if(view.n!='home'){nav(hist.pop()||{n:'home'});return true}return false};
@@ -909,7 +921,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(165deg,hsl(${hue(d[0])} 70% 45% / .55) 0%,hsl(var(--h) calc(8.1% * var(--sk)) 5% / .93) 88%),url('${IMG[(i+3)%IMG.length]}')"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r31',v:'',note:'This is the last update for a while. Please don\u2019t worry about your data bundles or losing your songs and playlists. The update is only about 6 MB and takes about 4 minutes. Thank you for being here. Goodnight, and sleep well!',hist:[
+const REL={id:'r32',v:'',note:'This is the last update for a while. Please don\u2019t worry about your data bundles or losing your songs and playlists. The update is only about 6 MB and takes about 4 minutes. Thank you for being here. Goodnight, and sleep well!',hist:[
 [['note','Featured artists','Every so often Bupe puts one artist in the spotlight on Home, with their picture and a song you can play right away.'],['play','Bring your Spotify playlists','Paste a link to your favourite Spotify playlist and Bupe turns it into your own playlist.'],['heart','Upcoming artists','Bupe will keep promoting songs from upcoming artists. Tell a friend to tell a friend!'],['note','YouTube Music sign-in and library','Signing in and loading your YouTube Music library has been rebuilt and should work now.'],['shield','Updates without installing','New features now arrive on their own. Bupe will tell you when to restart.'],['note','Announcements','News from Lament appears right in the app.'],['shield','Private user count','Bupe counts how many people open it each day. Nothing personal is collected.']],
 [['shield','Smoother and cleaner','No more flashing when you switch screens or come back to the app, black glass without the brown haze, and lighter on your phone.']],
 [['note','Steadier suggestions','Home suggestions and Top Hits now change every 2 hours, never repeat, and include songs similar to what you play.']],
@@ -1114,6 +1126,16 @@ html,body{background:#000!important}
 .wnn{margin:0 0 10px;font-size:12px;line-height:1.45;opacity:.85;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff14}
 
 .crprev{width:84px;height:84px;object-fit:cover;border-radius:16px;margin:6px 0;display:block}.crc input[type=file]{padding:10px}.featp{width:46px;height:46px;border-radius:50%;border:0;background:var(--ac,#d6f26b);color:#111;display:flex;align-items:center;justify-content:center;flex:none}
+
+.crst{padding:14px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff14;font-size:14px;line-height:1.6}.crst b{font-size:20px;margin-right:6px}
+
+.yhd{display:flex;align-items:center;gap:14px;margin:14px 16px 6px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#1a1a1a,#0d0d0d);border:1px solid #ffffff14;cursor:default}
+.yhd.bad{cursor:pointer}.yav{position:relative;width:48px;height:48px;border-radius:50%;background:#ffffff14;display:flex;align-items:center;justify-content:center;flex:none}.yav img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.ydot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #0d0d0d;background:#8a8a8a}.ydot.ok{background:#3ddc84;animation:ypulse 2.2s infinite}.ydot.bad{background:#ff6b6b}.ydot.wait{background:#f5c542}
+@keyframes ypulse{0%{box-shadow:0 0 0 0 #3ddc8488}70%{box-shadow:0 0 0 8px #3ddc8400}100%{box-shadow:0 0 0 0 #3ddc8400}}
+.ytx{flex:1;min-width:0}.ytx small{display:block;font-size:10.5px;letter-spacing:.14em;opacity:.55}.ytx b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytx span{display:block;font-size:12.5px;opacity:.7;margin-top:1px}
+.ypill{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:#ffffff12;flex:none}.ypill.ok{background:#3ddc8426;color:#7ff0ad}.ypill.bad{background:#ff6b6b26;color:#ff9b9b}.ypill.wait{background:#f5c54226;color:#f7d676}
+.ybadge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#ff3d3d22;color:#ff9a9a}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1607,6 +1629,7 @@ d.innerHTML=`<div class="crc"><button class="ic crx" aria-label="Close">${I('x',
 <label class="crl"><input type="checkbox" id="crnew" checked> Show it again to everyone</label>
 <h3>Featured artist</h3><input id="crf1" placeholder="Artist name"><input id="crf2" placeholder="Short note (optional)"><label>Artist picture</label><input type="file" id="crf3" accept="image/*"><img id="crprev" class="crprev" alt="" hidden><label>Song (an audio file)</label><input type="file" id="crf4" accept="audio/*"><input id="crf5" placeholder="Song name"><small id="crcur"></small>
 <h3>Visitor counter</h3><input id="crc1" placeholder="GoatCounter site code (optional)">
+<h3>Stats</h3><div id="crst" class="crst">Tap Refresh to see your numbers.</div><input id="crgt" type="password" placeholder="GoatCounter key (optional)" value="${esc(ls.get('gctok',''))}" autocomplete="off"><small>For visitor numbers: in GoatCounter open Settings, then API, then New token, tick Read statistics, and paste it here.</small><button class="btn g" id="crrf">Refresh stats</button>
 <div id="crmsg"></div><button class="btn" id="crgo">Publish</button><button class="btn g" id="crclr">Clear announcement</button></div>`;
 document.body.appendChild(d);const q=i=>d.querySelector('#'+i);
 d.querySelector('.crx').onclick=()=>d.remove();
@@ -1636,8 +1659,17 @@ if(r.status==409||r.status==422){sha='';msg('Someone changed it. Tap Publish aga
 if(!r.ok){msg(r.status==401||r.status==403||r.status==404?'The key was not accepted. Check that it can edit bupe-app.':'Could not publish ('+r.status+').',1);return}
 const j=await r.json();sha=j.content&&j.content.sha||'';cur=o;msg(clear?'Announcement cleared.':'Published. People will see it soon.');
 try{ls.set('feat',o.feature.name?{name:o.feature.name,note:o.feature.note,img:img,song:song,songTitle:songTitle}:null);q('crf3').value='';q('crf4').value=''}catch(e){}}catch(e){msg('No connection. Check your internet.',1)}};
-q('crf3').onchange=()=>{const f=q('crf3').files[0],pv=q('crprev');if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}};q('crgo').onclick=()=>save(false);q('crclr').onclick=()=>save(true);q('crt').addEventListener('change',load);load()}
+q('crf3').onchange=()=>{const f=q('crf3').files[0],pv=q('crprev');if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}};const iso=d=>d.toISOString().slice(0,10);
+const stats=async()=>{const o=q('crst');o.textContent='Loading…';let h='';
+try{const r=await raceT(fetch('https://api.github.com/repos/mulundugabani-maker/bupe-app/releases?per_page=100',{cache:'no-store'}),12000);if(!r.ok)throw new Error('x');const j=await r.json();let tot=0,lat=0,n=0;j.forEach((x,i)=>(x.assets||[]).forEach(a=>{if(/\.apk$/i.test(a.name)){tot+=a.download_count||0;if(!n){lat=a.download_count||0;n=1}}}));h+='<div><b>'+tot+'</b> app downloads in total</div><div><b>'+lat+'</b> for the newest version</div><small>This includes people who updated inside the app.</small>'}catch(e){h+='<div>Downloads: could not load.</div>'}
+const gk=q('crgt').value.trim();ls.set('gctok',gk);const code=(q('crc1').value.trim()||cur.counter||'').toLowerCase();
+if(gk&&/^[a-z0-9-]{2,40}$/.test(code)){try{const e=new Date(),st=new Date(Date.now()-6*864e5);const r=await raceT(fetch('https://'+code+'.goatcounter.com/api/v0/stats/hits?limit=50&start='+iso(st)+'T00:00:00Z&end='+iso(e)+'T23:59:59Z',{headers:{Authorization:'Bearer '+gk,Accept:'application/json'}}),12000);if(!r.ok)throw new Error(r.status);const j=await r.json();const c=p=>((j.hits||[]).find(x=>x.path==p)||{}).count||0;h+='<div style="margin-top:10px"><b>'+c('/daily-open')+'</b> app opens (last 7 days)</div><div><b>'+c('/website')+'</b> website visits (last 7 days)</div>'}catch(e){h+='<div style="margin-top:10px">Visitors: could not load. Check the GoatCounter key, or open '+esc(code)+'.goatcounter.com.</div>'}}
+else h+='<div style="margin-top:10px"><small>Add the counter code and a GoatCounter key to see visitors here.</small></div>';
+o.innerHTML=h};
+q('crrf').onclick=stats;stats();q('crgo').onclick=()=>save(false);q('crclr').onclick=()=>save(true);q('crt').addEventListener('change',load);load()}
+
 {const _act=act;act=function(a,d,b){switch(a){
+case'ytmretry':{window.__yS='connecting';try{draw()}catch(e){}ytmLoad(false);return}
 case'featplay':{const f=ls.get('feat',null);if(f&&f.song)play([{id:'feat:'+String(f.song).slice(-24),title:f.songTitle||'Featured song',artist:f.name,art:f.img||'',src:f.song}],0);return}
 case'support':return supUI();
 case'moodplay':if(b&&b.classList&&b.classList.contains('hero')&&lists.mood&&lists.mood.length)return play(lists.mood,0);break;
