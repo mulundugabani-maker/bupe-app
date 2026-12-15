@@ -2,7 +2,7 @@ name: Build Bupe APK
 
 on:
     push:
-    paths-ignore:
+      paths-ignore:
       - 'announce.json'
       - 'featured/**'
       - 'docs/**'
