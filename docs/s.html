@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open in Bupe</title><meta name="theme-color" content="#0b0f08">
+<style>
+:root{--bg:#0b0f08;--ac:#d6f26b;--tx:#f4f6ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow:hidden}
+.bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(50px) saturate(1.5) brightness(.55);transform:scale(1.2)}
+.card{position:relative;width:100%;max-width:380px;text-align:center}
+.cv{width:240px;height:240px;border-radius:28px;object-fit:cover;background:#1b2212;box-shadow:0 24px 60px #0008;border:1px solid #ffffff2e}
+h1{font-size:24px;line-height:1.2;margin:22px 0 4px;letter-spacing:-.4px}.ar{opacity:.75;margin:0 0 22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:99px;font:700 16px inherit;font-family:inherit;text-decoration:none;border:0;margin-top:10px}
+.main{background:var(--ac);color:#10160a}.glass{background:#ffffff1c;color:#fff;border:1px solid #ffffff38;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.msg{margin:16px 4px 0;font-size:14px;opacity:.8}.brand{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:22px;font-weight:800;letter-spacing:.2em;font-size:13px;opacity:.9}.brand img{width:26px;height:26px;border-radius:8px}
+.hide{display:none}
+</style></head><body>
+<div class="bg" id="bg"></div>
+<div class="card">
+<div class="brand"><img src="../icon-512.png" alt="" onerror="this.style.display='none'">BUPE</div>
+<img class="cv" id="cv" alt="">
+<h1 id="ti">A song for you</h1><p class="ar" id="ar"></p>
+<a class="btn main" id="open" href="#">Open in Bupe</a>
+<a class="btn glass" id="dl" href="https://github.com/mulundugabani-maker/bupe-app/releases/latest/download/Bupe.apk">Get the Bupe app</a>
+<p class="msg" id="msg"></p>
+</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),v=(q.get('v')||'').replace(/[^\w-]/g,'').slice(0,11),t=(q.get('t')||'').slice(0,80),a=(q.get('a')||'').slice(0,60),nf=q.get('nf')==='1';
+var $=function(i){return document.getElementById(i)};
+if(t)$('ti').textContent=t;$('ar').textContent=a;document.title=(t?t+' · ':'')+'Bupe';
+if(v){var img='https://i.ytimg.com/vi/'+v+'/hqdefault.jpg';$('cv').src=img;$('bg').style.backgroundImage='url('+img+')'}else{$('cv').style.display='none'}
+var android=/android/i.test(navigator.userAgent);
+var U='https://github.com/mulundugabani-maker/bupe-app/releases/latest/download/Bupe.apk';
+var deep='bupe://song?v='+encodeURIComponent(v)+'&t='+encodeURIComponent(t)+'&a='+encodeURIComponent(a);
+var back=location.origin+location.pathname+'?v='+encodeURIComponent(v)+'&t='+encodeURIComponent(t)+'&a='+encodeURIComponent(a)+'&nf=1';
+var intent='intent://song?v='+encodeURIComponent(v)+'&t='+encodeURIComponent(t)+'&a='+encodeURIComponent(a)+'#Intent;scheme=bupe;package=com.lament.bupe;S.browser_fallback_url='+encodeURIComponent(back)+';end';
+try{new Image().src='https://bupe.goatcounter.com/count?p=%2Fsong-link&t=Song%20link&rnd='+Math.random().toString(36).slice(2)}catch(e){}
+function startDl(){var f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';f.src=U;document.body.appendChild(f);$('msg').textContent='Downloading Bupe. When it finishes, open the file and install it, then tap this link again.'}
+if(!android){$('open').classList.add('hide');$('msg').textContent='Bupe is an Android app. Open this link on your Android phone to listen.';}
+else if(nf){$('open').classList.add('hide');$('msg').textContent='Bupe is not on this phone yet.';setTimeout(startDl,500);$('dl').textContent='Download again';$('dl').onclick=function(e){e.preventDefault();startDl()}}
+else{$('open').href=intent;$('msg').textContent='Opening Bupe…';setTimeout(function(){location.href=intent},250);setTimeout(function(){$('msg').textContent='If Bupe did not open, tap the green button. No app yet? Get it below.'},2200)}
+})();
+</script></body></html>
