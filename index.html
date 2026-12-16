@@ -931,7 +931,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r46',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r50',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['play','No more flashing','The player buttons and cover no longer flash or redraw when you press them, and taps run only once.'],['plus','Pictures everywhere','Category tiles, empty playlists and songs without a cover now use the nice sample pictures, and the fresh green shows up in more places.'],['note','Lyrics offline','Lyrics are now saved on your phone after you see them once, and saved when you download a song, so they show without internet.'],['shield','Pure black and clean glass','No more brown, red or green patches. The whole app is now pure black with light, clear glass, a fresh Top Hits card and a pink glowing like button in the player.'],['play','Playing on','A green chip in the player shows where your music is playing, like your AirPods, Beats, other Bluetooth speakers, headphones or this phone.'],['plus','Glass playlist box','Making a new playlist now uses a clean glass box.'],['play','Right song, right screen','If YouTube has to use another version of a song, Bupe now only picks one with the same name and artist, and the screen always shows what is really playing.'],['note','Creator tools open again','Fixed the secret Creator tools screen.'],['share','Song links','Share a song link. Friends with Bupe open the song in the app, and friends without it are taken to download Bupe.'],['note','Pictures stay on your phone','Song and artist pictures are now kept on the phone, even after the phone cleans up, so they show quickly and without internet.'],['note','Tidier numbers','Your numbers show as gold graph tiles, and key boxes stay hidden once saved.'],['share','Share card with the song','The share card is shorter and prettier, copies the Bupe link, and sends 15 seconds of the song as a short video.'],['note','Creator tools in tabs','Announce, Button, Artist and GoatCounter each have their own tab, and your numbers show in gold tiles.'],['play','Songs start on their own','Songs now begin playing as soon as you tap them. No more opening the player to press play.'],['next','Skip fixed','After skipping, the song on the screen is now always the song you hear.'],['note','Better sound','Bupe now picks the best quality YouTube has for each song.'],['heart','Upgrade to official','Weak downloads, saved songs and artists that were not the real one are swapped for the official YouTube Music version.'],['note','YouTube playlists that were empty','Your saved YouTube playlists now load their songs, with a second method when the first one comes back empty.'],['play','Quicker taps','Buttons answer on the first tap.'],['shield','Clearer Creator tools','Announcement, Featured artist and Stats now have their own tabs, with a clear optional button section.'],['note','Featured artists','Every so often Bupe puts one artist in the spotlight on Home, with their picture and a song you can play right away.'],['play','Bring your Spotify playlists','Paste a link to your favourite Spotify playlist and Bupe turns it into your own playlist.'],['heart','Upcoming artists','Bupe will keep promoting songs from upcoming artists. Tell a friend to tell a friend!'],['note','YouTube Music sign-in and library','Signing in and loading your YouTube Music library has been rebuilt and should work now.'],['shield','Updates without installing','New features now arrive on their own. Bupe will tell you when to restart.'],['note','Announcements','News from Lament appears right in the app.'],['shield','Private user count','Bupe counts how many people open it each day, and which kinds of music are popular. Nothing personal is collected.']],
 [['shield','Smoother and cleaner','No more flashing when you switch screens or come back to the app, black glass without the brown haze, and lighter on your phone.']],
 [['note','Steadier suggestions','Home suggestions and Top Hits now change every 2 hours, never repeat, and include songs similar to what you play.']],
@@ -956,7 +956,7 @@ const REL={id:'r46',v:'',note:'Updates take about 4 minutes and your songs and p
 ['user','Artist and album pages','Spotify-style pages for artists and albums.'],
 ['share','Story cards','Share your Wrapped and Now Playing as pictures.']]]};
 REL.items=REL.hist[0];
-function fmtVer(n){n=+n;return n?(n/10).toFixed(1):''}
+function fmtVer(n){n=+n;return n?(1+Math.floor(n/100))+'.'+(Math.floor(n/10)%10)+'.'+(n%10):''}
 function relVer(){try{if(hasNat('appVersion')){const c=+BupeNative.appVersion();if(c)return fmtVer(c>=100?c-100:c)}}catch(e){}return REL.v}
 function showWhatsNew(){if($('#wn'))return;const v=relVer(),n=(function(){try{if(hasNat('appVersion')){const c=+BupeNative.appVersion();if(c)return c>=100?c-100:c}}catch(e){}return 0})(),d=document.createElement('div');d.id='wn';
 const grp=(g,k)=>{const num=n-k,lab=num>=1?'Version '+fmtVer(num):(k?'Earlier':'This version');return `<div class="wnvh${k?'':' now'}"><span>${esc(lab)}</span>${k?'':'<em>New</em>'}</div>`+g.map(i=>`<div class="wni${k?' old':''}"><i>${I(i[0],20)}</i><div><b>${esc(i[1])}</b><span>${esc(i[2])}</span></div></div>`).join('')};
@@ -1223,6 +1223,8 @@ button.big[data-act=playall] svg{fill:#0c1204!important;color:#0c1204!important}
 
 /* calm press feedback */
 #full button:active,#mini button:active,#tabs button:active{transform:scale(.94);transition:transform .08s}
+
+#bbadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;z-index:99999;background:#c8f53c;color:#000;font:800 10px system-ui;letter-spacing:.8px;padding:3px 7px;border-radius:8px;pointer-events:none}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1563,15 +1565,16 @@ let scT=null;
 sc.insertAdjacentHTML('beforeend',`<button data-act="storycard" data-kind="${k}">${I('share')}${k=='np'?'Share card with 15 seconds of the song':'Share as story card'}</button><button data-act="storysave" data-kind="${k}">${I('dl')}Save story card picture</button>${k=='np'&&songLink(t)?`<button data-act="sharelink">${I('share')}Share song link (opens in Bupe)</button>`:''}`)}}
 
 /* ---------- Updates: check, retry, resume, manual button ---------- */
-const REPO='https://api.github.com/repos/mulundugabani-maker/bupe-app/releases/latest';
+const BETA=(()=>{try{return hasNat('isBeta')&&!!BupeNative.isBeta()}catch(e){return false}})();window.__beta=BETA;if(BETA){const b=document.createElement('div');b.id='bbadge';b.textContent='BETA';document.body.appendChild(b)}
+const REPO='https://api.github.com/repos/mulundugabani-maker/bupe-app/releases/'+(BETA?'tags/beta-latest':'latest');
 const U={busy:false,st:'idle',msg:'',pct:0,tries:0,out:false,last:0,info:null};
 const tagNum=t=>{const m=String(t||'').match(/(\d+)\D*$/);return m?parseInt(m[1],10):0};
 const nameVer=()=>{try{if(hasNat('appVersion')){const c=+BupeNative.appVersion();if(c)return 'Version '+fmtVer(c>=100?c-100:c)}}catch(e){}return 'Bupe'};
-function updText(){return U.st=='check'?'Checking…':U.st=='dl'?'Downloading update… '+U.pct+'%':U.st=='retry'?U.msg:U.st=='restart'?'Restart to apply':U.st=='uptodate'?'Up to date':U.st=='perm'?'Allow installs, then tap here again':U.st=='err'?(U.msg||'Could not check')+'. Tap to retry':nameVer()+' · tap to check for updates'}
+function updText(){return U.st=='check'?'Checking…':U.st=='dl'?'Downloading update… '+U.pct+'%':U.st=='retry'?U.msg:U.st=='restart'?'Restart to apply':U.st=='uptodate'?'Up to date':U.st=='perm'?'Allow installs, then tap here again':U.st=='err'?(U.cert?'This phone could not check the download safely. Tap Open in browser to download Bupe there':(U.msg||'Could not check')+'. Tap to retry'):nameVer()+' · tap to check for updates'}
 function paintUS(){const t=$('#updst');if(t)t.textContent=updText();const u=$('#ust');if(u)u.textContent=updText();const i=$('#ubi');if(i&&U.st=='dl')i.style.width=U.pct+'%';const b=$('#upb .ubr');if(b)b.style.display=(U.st=='err'||U.st=='restart'||U.st=='perm')?'flex':'none'}
 const notesH=t=>{const l=String(t||'').split(/\r?\n/).map(x=>x.replace(/^[\s#>*\-\u2022\d.)]+/,'').replace(/[`*_]/g,'').trim()).filter(x=>x.length>3&&!/^(full changelog|what'?s changed)/i.test(x)).slice(0,4);return l.length?'<ul>'+l.map(x=>'<li>'+esc(x.slice(0,90))+'</li>').join('')+'</ul>':'<p>Fixes and improvements to make Bupe smoother.</p>'};
 function banner(){if($('#upb'))return;const d=document.createElement('div');d.id='upb';const v=U.info&&U.info.n?fmtVer(U.info.n):'';d.innerHTML='<div class="ub"><img class="uic" src="icon-512.png" alt=""><h2>'+(v?'Bupe '+v+' is ready':'Updating Bupe')+'</h2><div class="ubn">'+notesH(U.info&&U.info.notes)+'</div><div class="ubt"><b>Update</b><span id="ust"></span></div><div class="ubar"><i id="ubi"></i></div><div class="ubr" style="display:none"><button class="btn" id="ubgo">Retry</button><button class="btn g" id="ubx">Close</button></div><button class="ubl" id="ubhide">Continue in background</button><div class="ulv">Love from Lament</div></div>';document.body.appendChild(d);
-$('#ubhide').onclick=$('#ubx').onclick=()=>d.remove();$('#ubgo').onclick=()=>{if(U.st=='restart')return location.reload();if(U.info)startDl();else checkNow(true)};paintUS()}
+$('#ubhide').onclick=$('#ubx').onclick=()=>d.remove();$('#ubgo').onclick=()=>{if(U.cert){location.href='https://mulundugabani-maker.github.io/bupe-app/';return}if(U.st=='restart')return location.reload();if(U.info)startDl();else checkNow(true)};paintUS()}
 async function fetchRel(){const w=[0,1500,4500];let err;for(let a=0;a<3;a++){if(w[a])await sleep(w[a]);const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
 try{const r=await fetch(REPO+'?t='+Date.now(),{cache:'no-store',signal:c.signal,headers:{Accept:'application/vnd.github+json'}});clearTimeout(to);if(r.status==403||r.status==429)throw new Error('GitHub is busy, try again soon');if(!r.ok)throw new Error('Server said '+r.status);const j=await r.json();if(!j||!j.tag_name)throw new Error('Bad answer');return j}catch(e){clearTimeout(to);err=e.name=='AbortError'?new Error('Slow connection'):e;U.out=true}}
 throw err}
@@ -1579,16 +1582,16 @@ async function checkNow(manual){if(U.busy||U.st=='dl'||U.st=='retry'||(U.st=='re
 if(!manual&&Date.now()-U.last<120000)return;
 U.busy=true;U.st='check';paintUS();
 try{if(!hasNat('appVersion')){try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();if(r.waiting){U.st='restart';paintUS();return}}}catch(e){}U.st='uptodate';U.last=Date.now();paintUS();return}
-const j=await fetchRel();U.last=Date.now();U.out=false;const cur=+BupeNative.appVersion(),n=tagNum(j.tag_name),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+const j=await fetchRel();U.last=Date.now();U.out=false;const cur=+BupeNative.appVersion(),n=tagNum(BETA?(j.name||j.tag_name):j.tag_name),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
 if((cur>=100?n+100:n)>cur&&a&&a.browser_download_url){U.info={n,url:a.browser_download_url,size:a.size||0,notes:String(j.body||'')};U.tries=0;if(hasNat('installApk')){banner();startDl()}else{U.st='idle';showUpd(n,a.browser_download_url)}}
 else{U.st='uptodate';U.info=null;paintUS();if(manual)toast('Bupe is up to date')}}
 catch(e){U.st='err';U.msg=String(e&&e.message||'Could not check').slice(0,60);paintUS();if(manual)toast('Could not check for updates')}
 finally{U.busy=false}}
-function startDl(){if(!U.info)return;U.st='dl';U.pct=0;banner();paintUS();
+function startDl(){if(!U.info)return;U.cert=0;U.st='dl';U.pct=0;banner();paintUS();
 window.bupeUpd=(st,p,m)=>{if(st=='dl'){U.st='dl';U.pct=p;paintUS()}
 else if(st=='done'){U.st='restart';try{localStorage.setItem('updDone',U.info?U.info.n:1)}catch(e){}paintUS();setTimeout(()=>{const d=$('#upb');if(d&&U.st=='restart')d.remove()},25000)}
 else if(st=='perm'){U.st='perm';paintUS()}
-else if(st=='err'){if(++U.tries<=3&&!/not valid/i.test(m)){const w=[2000,6000,15000][U.tries-1];U.st='retry';U.msg='Connection problem. Retrying…';paintUS();setTimeout(()=>{if(U.st=='retry')startDl()},w)}else{U.st='err';U.msg=String(m||'Download failed').slice(0,60);paintUS()}}};
+else if(st=='err'){if(/trust anchor|certpath|certificate|ssl|handshake/i.test(String(m))){U.cert=1;U.st='err';U.msg='cert';paintUS();const g=$('#ubgo');if(g)g.textContent='Open in browser';return}if(++U.tries<=3&&!/not valid/i.test(m)){const w=[2000,6000,15000][U.tries-1];U.st='retry';U.msg='Connection problem. Retrying…';paintUS();setTimeout(()=>{if(U.st=='retry')startDl()},w)}else{U.st='err';U.msg=String(m||'Download failed').slice(0,60);paintUS()}}};
 try{window.BupeNative.installApk(U.info.url)}catch(e){window.bupeUpd('err',0,'Could not start')}}
 checkUpdate=function(){return checkNow(false)};
 autoUpdate=function(n,u){U.info={n,url:u};banner();startDl()};
@@ -1882,6 +1885,7 @@ const r=await _ly(t);
 if(r){try{localStorage.setItem(k,JSON.stringify({r,s:lycS[t.id]?lycS[t.id].map(z=>[z.s,z.t]):null}));let ix=ls.get(IK,[]);ix=ix.filter(x=>x!==t.id);ix.push(t.id);while(ix.length>400){try{localStorage.removeItem('ly_'+ix.shift())}catch(e){}}ls.set(IK,ix)}catch(e){}}
 return r};
 let lk='';au.addEventListener('playing',()=>{const t=queue[idx];if(!t||!t.id||t.id===lk)return;lk=t.id;if(navigator.onLine!==false)setTimeout(()=>{try{lyrics(t)}catch(e){}},4000)})}
+window.__upd={get U(){return U},banner,startDl};
 {const _act=act;act=function(a,d,b){switch(a){
 case'sharelink':{const t=queue[idx],l=songLink(t);if(!l)return;const tx=t.title+' by '+t.artist+'\nOpen it in Bupe: '+l;try{navigator.clipboard.writeText(tx).catch(()=>{})}catch(e){}if(hasNat('shareText'))natCall('shareText',tx).catch(()=>{});else toast('Link copied');return}
 case'ytmretry':{window.__yS='connecting';try{draw()}catch(e){}ytmLoad(false);return}
