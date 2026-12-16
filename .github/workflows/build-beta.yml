@@ -13,6 +13,7 @@ permissions:
 jobs:
   beta:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -27,30 +28,71 @@ jobs:
 
       - name: Unpack the beta project
         run: |
+          set -e
+          test -f docs/beta/index.html || { echo "docs/beta/index.html is missing"; exit 1; }
           rm -rf beta-build && mkdir beta-build
           unzip -q beta-project.zip -d beta-build
           cd beta-build
-          # Turn the real Bupe project into Bupe Beta (own name, own app id, own page address)
           sed -i "s/applicationId 'com.lament.bupe'/applicationId 'com.lament.bupe.beta'/" app/build.gradle
           sed -i 's/android:scheme="bupe"/android:scheme="bupebeta"/' app/src/main/AndroidManifest.xml
-          cat > app/src/main/res/values/flavor.xml <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="app_name">Bupe Beta</string>
-              <string name="ota_url">https://raw.githubusercontent.com/mulundugabani-maker/bupe-app/main/docs/beta/index.html</string>
-              <bool name="is_beta">true</bool>
-          </resources>
-          XML
-          sed -i 's/^ *//' app/src/main/res/values/flavor.xml
-          # The beta page goes inside the app
-          mkdir -p app/src/main/assets
-          cp ../docs/beta/index.html app/src/main/assets/index.html
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources>' \
+            '    <string name="app_name">Bupe Beta</string>' \
+            '    <string name="ota_url">https://raw.githubusercontent.com/mulundugabani-maker/bupe-app/main/docs/beta/index.html</string>' \
+            '    <bool name="is_beta">true</bool>' '</resources>' > app/src/main/res/values/flavor.xml
+
+      - name: Add the web app and icons
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          A=beta-build/app/src/main
+          mkdir -p $A/assets
+          cp docs/beta/index.html $A/assets/index.html
+          for f in manifest.webmanifest icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then cp "$f" $A/assets/; fi
+          done
+          mkdir -p $A/res/drawable-nodpi
+          cp icon-512.png $A/res/drawable-nodpi/ic_launcher_fg.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            mkdir -p $A/res/mipmap-$d
+            convert icon-512.png -resize ${s}x${s} $A/res/mipmap-$d/ic_launcher.png
+          done
+
+      - name: Wait for the NewPipe engine to be ready
+        run: |
+          B=https://jitpack.io/com/github/TeamNewPipe/NewPipeExtractor
+          VERSIONS="v0.27.1 v0.27.0 v0.26.5"
+          for i in $(seq 1 6); do
+            for v in $VERSIONS; do
+              code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$B/$v/NewPipeExtractor-$v.pom" || true)
+              echo "try $i $v -> $code"
+              if [ "$code" = "200" ]; then
+                sed -i "s#com.github.TeamNewPipe.NewPipeExtractor:extractor:v0.27.1#com.github.TeamNewPipe:NewPipeExtractor:$v#" beta-build/app/build.gradle
+                echo "Using NewPipe engine $v"
+                exit 0
+              fi
+            done
+            sleep 20
+          done
+          echo "The NewPipe engine is not ready on JitPack"
+          exit 1
+
+      - name: Install the signing key
+        run: |
+          mkdir -p ~/.android
+          cp beta-build/debug.keystore ~/.android/debug.keystore
+
+      - name: Make sure the Android tools are ready
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
 
       - name: Build
         working-directory: beta-build
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: gradle assembleDebug --no-daemon
+        run: gradle --no-daemon assembleDebug
 
       - name: Publish Bupe Beta
         env:
@@ -58,6 +100,6 @@ jobs:
         run: |
           cp beta-build/app/build/outputs/apk/debug/app-debug.apk Bupe-Beta.apk
           gh release delete beta-latest --cleanup-tag -y || true
-          gh release create beta-latest Bupe-Beta.apk --prerelease \
+          gh release create beta-latest Bupe-Beta.apk --prerelease --target "${{ github.sha }}" \
             --title "Bupe Beta ${{ github.run_number }}" \
             --notes "Test build. Install it next to the real Bupe."

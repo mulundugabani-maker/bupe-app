@@ -2,11 +2,14 @@ name: Build Bupe APK
 
 on:
     push:
+      branches: [main]
       paths-ignore:
       - 'announce.json'
       - 'featured/**'
       - 'docs/**'
       - 'index.html'
+      - 'beta-project.zip'
+      - '.github/workflows/build-beta.yml'
 
 permissions:
   contents: write
