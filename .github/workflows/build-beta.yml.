@@ -1,0 +1,63 @@
+name: Build Bupe Beta
+
+# Runs only when you upload a file named beta-project.zip (or press "Run workflow").
+on:
+  push:
+    branches: [main]
+    paths: ['beta-project.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Unpack the beta project
+        run: |
+          rm -rf beta-build && mkdir beta-build
+          unzip -q beta-project.zip -d beta-build
+          cd beta-build
+          # Turn the real Bupe project into Bupe Beta (own name, own app id, own page address)
+          sed -i "s/applicationId 'com.lament.bupe'/applicationId 'com.lament.bupe.beta'/" app/build.gradle
+          sed -i 's/android:scheme="bupe"/android:scheme="bupebeta"/' app/src/main/AndroidManifest.xml
+          cat > app/src/main/res/values/flavor.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Bupe Beta</string>
+              <string name="ota_url">https://raw.githubusercontent.com/mulundugabani-maker/bupe-app/main/docs/beta/index.html</string>
+              <bool name="is_beta">true</bool>
+          </resources>
+          XML
+          sed -i 's/^ *//' app/src/main/res/values/flavor.xml
+          # The beta page goes inside the app
+          mkdir -p app/src/main/assets
+          cp ../docs/beta/index.html app/src/main/assets/index.html
+
+      - name: Build
+        working-directory: beta-build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publish Bupe Beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp beta-build/app/build/outputs/apk/debug/app-debug.apk Bupe-Beta.apk
+          gh release delete beta-latest --cleanup-tag -y || true
+          gh release create beta-latest Bupe-Beta.apk --prerelease \
+            --title "Bupe Beta ${{ github.run_number }}" \
+            --notes "Test build. Install it next to the real Bupe."
