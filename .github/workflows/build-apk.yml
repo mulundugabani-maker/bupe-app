@@ -21,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the version number
+        run: |
+          if [ -f version.txt ]; then N=$(tr -dc 0-9 < version.txt); else N=${{ github.run_number }}; fi
+          echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
+
       - name: Check the files are here
         run: |
           for f in index.html icon-512.png android-project.zip; do
@@ -89,7 +94,6 @@ jobs:
       - name: Build the app
         working-directory: android
         env:
-          BUILD_NUMBER: ${{ github.run_number }}
         run: gradle --no-daemon assembleDebug
 
       - name: Publish the APK
@@ -97,4 +101,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Bupe.apk
-          gh release create "v${{ github.run_number }}" Bupe.apk --title "Bupe ${{ github.run_number }}" --notes "Download Bupe.apk and install it on your phone." --target "${{ github.sha }}"
+          gh release delete "v$BUILD_NUMBER" --cleanup-tag -y || true
+          gh release create "v$BUILD_NUMBER" Bupe.apk --title "Bupe $BUILD_NUMBER" --notes "Download Bupe.apk and install it on your phone." --target "${{ github.sha }}"
