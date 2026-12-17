@@ -475,8 +475,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h},col=t=>`hsl(${hue(t.title||t)} 38% 30%)`;
 const hq=(u,p)=>{p=p||544;if(window.__ds===undefined){try{window.__ds=localStorage.getItem('dsave')==='true'}catch(e){window.__ds=false}}if(window.__ds)p=Math.max(96,Math.round(p*.5));return String(u||'').replace(/(dzcdn\.net\/images\/[a-z]+\/[0-9a-f]+\/)\d+x\d+/,'$1'+Math.min(1000,Math.max(56,p))+'x'+Math.min(1000,Math.max(56,p))).replace(/=w\d+-h\d+[^'"&\s]*/,'=w'+p+'-h'+p+'-l90-rj').replace(/=s\d+(-c)?(?=$|[?'"])/,'=s'+p+'-c').replace(/\/(default|mqdefault|hqdefault)\.jpg/,window.__ds?'/mqdefault.jpg':'/sddefault.jpg')};
 const is169=u=>/ytimg\.com\/vi/.test(String(u||'')),yt169=u=>{u=String(u||'');return /(hq720|maxres)/.test(u)?u:u.replace(/\/vi(_webp)?\/([^\/]+)\/[^?]*(\?.*)?$/,'/vi/$2/mqdefault.jpg')};
-const artS=(t,p)=>t.art?(is169(t.art)?`--u:url('${yt169(t.art).replace(/'/g,'%27')}');background-image:url('${yt169(t.art).replace(/'/g,'%27')}')`:`background-image:url('${hq(t.art,p)}')`):`background-image:${spic(t.id||t.title)}`;
-const artH=(t,cls='art',sz)=>`<div class="${cls}${t.art&&is169(t.art)?' yt16':''}" style="${artS(t)}"></div>`;
+const artS=(t,p)=>t.art?(is169(t.art)?`--u:url('${yt169(t.art).replace(/'/g,'%27')}');background-image:url('${yt169(t.art).replace(/'/g,'%27')}')`:`background-image:url('${hq(t.art,p||300)}')`):`background-image:${spic(t.id||t.title)}`;
+const artH=(t,cls='art',sz)=>`<div class="${cls}${t.art&&is169(t.art)?' yt16':''}" style="${artS(t,cls=='art2'?200:sz?(sz<30?120:300):150)}"></div>`;
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 // storage
@@ -538,7 +538,7 @@ const HIC='<svg class="i" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9
 const tbar=t=>`<div class="tb"><div class="tbt">${t}</div><button class="tbi" data-act="hist" aria-label="Listening history">${HIC}</button><div class="tbi tbav">${avH()}</div></div>`;
 const photoBtn=()=>`<button data-act="photo"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">Profile picture</b><small style="color:var(--m)">${myPhoto()?'Tap to change your picture':'Add a picture to show in the corner'}</small></span></button>`;
 function heroH(){setTimeout(moodRender);
-return `<div class="hh"><h1>Find your<br>next sound.</h1><p id="hp">${esc(moodNow().name)} · ${esc(moodNow().sub)}</p></div><div class="hero" data-act="moodplay" data-q="${esc(moodQs().a)}"><span class="eb">TRENDING NOW</span><b>Today's<br>Top Hits</b><small>${esc(moodNow().name)} · ${esc(moodQs().an)} &amp; more</small><span class="pn">Play now ${I('play',16)}</span>${window.__hcH?window.__hcH():'<div class="hc" id="hc"></div>'}</div>${recH()}<div class="sec"><h2 id="mtitle">Suggested for ${esc(moodNow().name.toLowerCase())}</h2></div><div class="sh" id="mshelf">${window.__mshH?window.__mshH():''}</div>${quickGrid()}${wrappedCard()}${window.__stH?window.__stH():''}${window.__ftH?window.__ftH():''}${moodChips()}${speedDial()}${becauseH()}${nmfH()}<div class="sec"><h2>Made for your mood</h2></div><div class="sh md">${GEN.map(x=>`<div class="mood" data-act="go" data-ap="1" data-id="g:${x[1]}" style="background:linear-gradient(160deg,${x[2]}b3,hsl(calc(var(--h) + 7) calc(7.7% * var(--sk)) 4.1% / 0.941)),var(--s${BP[GEN.indexOf(x)%BP.length]%IMG.length}) center/cover">${x[0]}</div>`).join('')}</div>`}
+return `<div class="hh"><h1><span class="w1">Find</span> <span class="w2">your</span><br><span class="w3">next</span> <span class="w4">sound.</span></h1><p id="hp">${esc(moodNow().name)} · ${esc(moodNow().sub)}</p></div><div class="hero" data-act="moodplay" data-q="${esc(moodQs().a)}"><i class="nr"><b></b></i><span class="eb">TRENDING NOW</span><b>Today's<br>Top Hits</b><small>${esc(moodNow().name)} · ${esc(moodQs().an)} &amp; more</small><span class="pn">Play now ${I('play',16)}</span>${window.__hcH?window.__hcH():'<div class="hc" id="hc"></div>'}</div>${recH()}<div class="sec"><h2 id="mtitle">Suggested for ${esc(moodNow().name.toLowerCase())}</h2></div><div class="sh" id="mshelf">${window.__mshH?window.__mshH():''}</div>${quickGrid()}${wrappedCard()}${window.__stH?window.__stH():''}${window.__ftH?window.__ftH():''}${moodChips()}${speedDial()}${becauseH()}${nmfH()}<div class="sec"><h2>Made for your mood</h2></div><div class="sh md">${GEN.map(x=>`<div class="mood" data-act="go" data-ap="1" data-id="g:${x[1]}" style="background:linear-gradient(160deg,${x[2]}b3,hsl(calc(var(--h) + 7) calc(7.7% * var(--sk)) 4.1% / 0.941)),var(--s${BP[GEN.indexOf(x)%BP.length]%IMG.length}) center/cover">${x[0]}</div>`).join('')}</div>`}
 function home(){const h=new Date().getHours(),g=h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!';
 return `${tbar('Home')}
 ${hchips()}${heroH()}<h2 class="h2s">Select Categories</h2><div class="chips">${CATS.map((c,i)=>`<span class="chip${homeCat==c[1]?' on':''}" data-act="cat" data-id="${c[1]}"><i class="cth" style="background-image:var(--s${i%IMG.length})"></i>${c[0]}</span>`).join('')}</div>${noKey()}${ytmHome()}`+(`<div class="sec"><h2>Trending in Zambia</h2><span class="see" data-act="go" data-id="g:${homeCat}">See all ›</span></div>`+shelfRaw('pop'+homeCat,catQ(homeCat))+`<h2>Zambian Collections</h2><div class="sh">${[['Zambian Hits','all'],['Acapella','acapella'],['Gospel','gospel'],['Afrobeats','afrobeats']].map(b=>ban(b[0],b[1])).join('')}</div>`)+`<div id="feed"></div><div id="fs" class="fs">${I('note',20)} Loading more</div>`+(setTimeout(feedInit),'')}
@@ -933,7 +933,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r63',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r66',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['heart','New Library','Tracks, Playlists, Artists, Albums and Podcasts tabs, colourful Liked, Downloaded, Cached, Uploaded and Top songs boxes, and artist photos in flower shapes.'],['play','New Home','Quick tiles, Recommended Stations, Featured boxes and a neon line round Today\u2019s Top Hits.'],['shield','Pure black and lighter','No blur, plain black everywhere, lyrics that highlight the line being sung, and a much lighter player.']],
 [['play','No more flashing','The player buttons and cover no longer flash or redraw when you press them, and taps run only once.'],['plus','Pictures everywhere','Category tiles, empty playlists and songs without a cover now use the nice sample pictures, and the fresh green shows up in more places.'],['note','Lyrics offline','Lyrics are now saved on your phone after you see them once, and saved when you download a song, so they show without internet.'],['shield','Pure black and clean glass','No more brown, red or green patches. The whole app is now pure black with light, clear glass, a fresh Top Hits card and a pink glowing like button in the player.'],['play','Playing on','A green chip in the player shows where your music is playing, like your AirPods, Beats, other Bluetooth speakers, headphones or this phone.'],['plus','Glass playlist box','Making a new playlist now uses a clean glass box.'],['play','Right song, right screen','If YouTube has to use another version of a song, Bupe now only picks one with the same name and artist, and the screen always shows what is really playing.'],['note','Creator tools open again','Fixed the secret Creator tools screen.'],['share','Song links','Share a song link. Friends with Bupe open the song in the app, and friends without it are taken to download Bupe.'],['note','Pictures stay on your phone','Song and artist pictures are now kept on the phone, even after the phone cleans up, so they show quickly and without internet.'],['note','Tidier numbers','Your numbers show as gold graph tiles, and key boxes stay hidden once saved.'],['share','Share card with the song','The share card is shorter and prettier, copies the Bupe link, and sends 15 seconds of the song as a short video.'],['note','Creator tools in tabs','Announce, Button, Artist and GoatCounter each have their own tab, and your numbers show in gold tiles.'],['play','Songs start on their own','Songs now begin playing as soon as you tap them. No more opening the player to press play.'],['next','Skip fixed','After skipping, the song on the screen is now always the song you hear.'],['note','Better sound','Bupe now picks the best quality YouTube has for each song.'],['heart','Upgrade to official','Weak downloads, saved songs and artists that were not the real one are swapped for the official YouTube Music version.'],['note','YouTube playlists that were empty','Your saved YouTube playlists now load their songs, with a second method when the first one comes back empty.'],['play','Quicker taps','Buttons answer on the first tap.'],['shield','Clearer Creator tools','Announcement, Featured artist and Stats now have their own tabs, with a clear optional button section.'],['note','Featured artists','Every so often Bupe puts one artist in the spotlight on Home, with their picture and a song you can play right away.'],['play','Bring your Spotify playlists','Paste a link to your favourite Spotify playlist and Bupe turns it into your own playlist.'],['heart','Upcoming artists','Bupe will keep promoting songs from upcoming artists. Tell a friend to tell a friend!'],['note','YouTube Music sign-in and library','Signing in and loading your YouTube Music library has been rebuilt and should work now.'],['shield','Updates without installing','New features now arrive on their own. Bupe will tell you when to restart.'],['note','Announcements','News from Lament appears right in the app.'],['shield','Private user count','Bupe counts how many people open it each day, and which kinds of music are popular. Nothing personal is collected.']],
 [['shield','Smoother and cleaner','No more flashing when you switch screens or come back to the app, black glass without the brown haze, and lighter on your phone.']],
@@ -1450,12 +1450,6 @@ body.plyg #pane.lyrfs::after{animation:lyd 40s ease-in-out infinite alternate;wi
 button:active,[data-act]:active{transform:scale(.95);transition:transform .05s}
 /* ===== r60: super light scrolling (same look, less work) ===== */
 /* 1. no live blur on anything inside the page; floating bars get a solid glass fill instead */
-#main *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#tabs,#mini{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#tabs{background:var(--glass),rgba(10,10,12,.78)!important}
-#mini{background:var(--glass),hsl(var(--ah) calc(var(--k)*40%) 14% /.9)!important}
-.tbt,.tbi,.fab{background:var(--glass),rgba(12,12,14,.8)!important}
-.fab{background:var(--glass),hsl(var(--ah) calc(var(--k)*50%) 34% /.92)!important}
 /* 2. no big drop shadows on things that scroll */
 #main{--rim:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.1)}
 /* 3. light rims on long lists */
@@ -1473,18 +1467,12 @@ body.scr .hero::before,body.scr .hc *,body.scr .orb{animation-play-state:paused!
 .sh,.row,.bl,.gx{content-visibility:visible!important;contain-intrinsic-size:none!important}
 .card,.sdi,.qk,.stc,.ftb,.mood,.ban{contain:none!important}
 /* ===== r62: plain pure black, no blur anywhere, no tricks ===== */
-*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #artglow{display:none!important}
 html,body,#main{background:#000!important}
 #sheet,.sc{background:#0b0b0d!important}
 button:active,[data-act]:active{transform:none!important}
 .hero::before{will-change:auto}
-#tabs{background:var(--glass),#08080a!important}
-#mini{background:var(--glass),hsl(var(--ah) calc(var(--k)*40%) 11%)!important}
-.tbt,.tbi{background:var(--glass),#0a0a0c!important}
 /* ===== r63: plain black player + lyrics, smooth open ===== */
-#full,#full.open{background:#000!important}
-#full::before,#full::after,#full .fart #cover.cd::before{display:none!important}
 body.plyg #full .fart #cover img,body.plyg #full .fart #cover.cd img,body.plyg #full::before{animation:none!important;will-change:auto!important}
 .i{filter:none!important}
 #pane.lyrfs{background:#000!important}
@@ -1497,6 +1485,34 @@ body.plyg #full .fart #cover img,body.plyg #full .fart #cover.cd img,body.plyg #
 #sup .ver{margin-top:6px;font-size:12px;opacity:.6;font-weight:600}
 .wnvv{font-size:12px;opacity:.65;font-weight:600}
 .acver{text-align:center;font-size:12px;opacity:.5;font-weight:600;padding:18px 0 8px}
+
+/* ===== r64: glass back, player blur back, true song colour, lighter scrolling ===== */
+/* live blur only on the few floating pieces; everything that scrolls stays plain */
+.lsb,.ic.lsi,.chip,.tchip,.pill,.lp.on,.statc,.hsr,.lsearch2,.bl,.biglist.bs .row,.ic.circ,.lyb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lsb::after,.ic.lsi::after,.lyb::after,.chip::after,.tchip::after,.pill::after,.lp.on::after,.bl::after,.hsr::after{display:none!important}
+#tabs,#mini{transform:translateZ(0)}
+/* player: blurred cover world and halo back (still, not moving) */
+#full::before{animation:none!important}
+/* shelves: show the first 14 only */
+.sh:not(.stn)>:nth-child(n+15){display:none}
+/* neon rests while scrolling */
+.hero::before{animation-play-state:var(--np,running)!important}
+#main{overscroll-behavior:contain}
+.hh h1 .w1{color:#ff7ab8}.hh h1 .w2{color:#ffd166}.hh h1 .w3{color:#5ee0ff}.hh h1 .w4{color:#9cff6a}
+
+/* ===== r66: glass only on docks, top bar, player; neon on the phone's graphics; draw less ===== */
+.chip,.tchip,.pill,.lsb,.ic.lsi,.statc,.hsr,.lsearch2,.bl,.ic.circ,.lyb{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important}
+.chip.on,.tchip.on,.lp.on,.ic.lsi.on{background:hsl(var(--ah) calc(var(--k)*45%) 26%)!important;border:1px solid transparent!important;box-shadow:none!important;color:#fff!important}
+.fab{background:hsl(var(--ah) calc(var(--k)*55%) 36%)!important;border:0!important;box-shadow:0 6px 16px rgba(0,0,0,.4)!important}
+.fab::after,.chip.on::after,.tchip.on::after{display:none!important}
+.hero::before,.hero::after{display:none!important;animation:none!important}
+.nr{position:absolute;inset:0;border-radius:inherit;padding:2px;overflow:hidden;pointer-events:none;z-index:3;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.nr b{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;margin:-100% 0 0 -100%;background:conic-gradient(transparent 0 52%,#ff2bd6 66%,#00e5ff 80%,#7cff4f 92%,transparent);animation:neonR 6s linear infinite;animation-play-state:var(--np,running);will-change:transform}
+@keyframes neonR{to{transform:rotate(360deg)}}
+.sh:not(.stn)>:nth-child(n+15){display:none}
+.sh:not(.stn):not(.m1)>:nth-child(n+9){display:none}
+.ggrid:not(.pg2):not(.pg3)>:nth-child(n+31),.biglist:not(.pg2):not(.pg3)>:nth-child(n+31){display:none}
+.ggrid.pg2:not(.pg3)>:nth-child(n+61),.biglist.pg2:not(.pg3)>:nth-child(n+61){display:none}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -2169,7 +2185,7 @@ window.G=G;window.__AR=AR;
 {const _th=theme;theme=function(t){_th.apply(this,arguments);try{const r=document.documentElement.style;r.setProperty('--bgart',t&&t.art&&!/^data:/.test(t.art)?`url('${hq(t.art,120).replace(/'/g,'%27')}')`:'none')}catch(e){}}}
 /* ---- art colour ---- */
 let MY=1;
-const paintArt=(h,k)=>{const r=document.documentElement.style;let hh=262,lime=1;if(MY&&k>=.14){lime=0;hh=((+h%360)+360)%360;if(hh>=12&&hh<=70)hh=350+(hh-12)/58*20;hh=Math.round(hh%360)}r.setProperty('--ah',hh);r.setProperty('--as',lime?'0%':'70%');r.setProperty('--k',lime?0:Math.min(1,.45+k*.7).toFixed(2))};
+const paintArt=(h,k)=>{const r=document.documentElement.style;let hh=262,lime=1;if(MY&&k>=.14){lime=0;hh=((+h%360)+360)%360;hh=Math.round(hh%360)}r.setProperty('--ah',hh);r.setProperty('--as',lime?'0%':'70%');r.setProperty('--k',lime?0:Math.min(1,.45+k*.7).toFixed(2))};
 window.__myPaint=()=>{try{const th=ls.get('theme',null);paintArt(th?th.h:74,th?th.k:0)}catch(e){paintArt(74,0)}};
 const _st=setTheme;setTheme=function(h,k){_st(h,k);paintArt(h,k)};
 try{const th=ls.get('theme',null);if(th&&isFinite(th.h))paintArt(th.h,th.k);else paintArt(74,0)}catch(e){paintArt(74,0)}
@@ -2233,9 +2249,11 @@ const shp=n=>{let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;re
 /* ---- r58: home: Spotify tiles, stations, featured boxes ---- */
 const ARP=()=>{const m={},o=[];const add=(n,img,t)=>{if(!n||n=='Unknown'||n=='Unknown artist'||m[n])return;m[n]=1;o.push({n,st:img?`background-image:url('${hq(img,160).replace(/'/g,'%27')}')`:(t&&t.art?artS(t):(artTh(n).s||''))})};Object.entries(ST().art||{}).sort((x,y)=>y[1].n-x[1].n).forEach(x=>add(x[0],x[1].img));S.fol.forEach(n=>add(n,artImg(n)));[...S.recent,...S.liked].forEach(t=>t&&add(t.artist,null,t));return o};
 quickGrid=function(){const q=[];if(S.liked.length)q.push({t:'Liked Songs',a:'go',id:'liked',ic:'heart'});if(lib.length)q.push({t:'Downloads',a:'go',id:'dl',ic:'dl'});S.pls.slice(0,2).forEach(p=>q.push({t:p.name,a:'go',id:p.id,tr:(p.tracks||[])[0]}));ARP().slice(0,3).forEach(x=>q.push({t:x.n+' Radio',a:'moodplay',qq:x.n+' and similar artists songs',st:x.st}));lists.rc=S.recent;S.recent.slice(0,8).forEach((t,i)=>q.push({t:t.title,a:'play',k:'rc',i,tr:t}));let it=q.slice(0,8);if(it.length%2)it=it.slice(0,-1);if(it.length<2)return'';
-return `<div class="qg">${it.map(i=>`<div class="qk" data-act="${i.a}"${i.id?` data-id="${esc(i.id)}"`:''}${i.qq?` data-q="${esc(i.qq)}"`:''}${i.k?` data-k="${i.k}" data-i="${i.i}"`:''}><div class="qth" style="${i.st||(i.tr&&i.tr.art?artS(i.tr):'')}">${i.ic?I(i.ic,22):''}</div><b>${esc(i.t)}</b></div>`).join('')}</div>`};
+return `<div class="qg">${it.map(i=>`<div class="qk" data-act="${i.a}"${i.id?` data-id="${esc(i.id)}"`:''}${i.qq?` data-q="${esc(i.qq)}"`:''}${i.k?` data-k="${i.k}" data-i="${i.i}"`:''}><div class="qth" style="${i.st||(i.tr&&i.tr.art?artS(i.tr,120):'')}">${i.ic?I(i.ic,22):''}</div><b>${esc(i.t)}</b></div>`).join('')}</div>`};
 window.__stH=()=>{const a=ARP().slice(0,7);if(a.length<2)return'';const C=['#f4a6bd','#9cc2f7','#ffd982','#a9e5a4','#cdb0f5','#ffb98a','#8fe0d2'];return `<div class="sec"><h2>Recommended Stations</h2></div><div class="sh stn">${a.map((x,i)=>{const l=a[(i+a.length-1)%a.length],r=a[(i+1)%a.length];return `<div class="stc" data-act="moodplay" data-q="${esc(x.n+' and similar artists songs')}"><div class="stq" style="background:${C[i%C.length]}"><i class="stl">${I('note',12)}</i><em>RADIO</em><u class="c0" style="${l.st}"></u><u class="c2" style="${r.st}"></u><u class="c1" style="${x.st}"></u><b>${esc(x.n)}</b></div><p>${esc(l.n==r.n?l.n:l.n+', '+r.n)}</p></div>`}).join('')}</div>`};
 window.__ftH=()=>{const M=[['Chill','chill relaxing songs'],['Commute','commute upbeat songs'],['Pop','pop hits'],['Workout','workout gym songs'],['Love','love songs'],['Party','party dance songs'],['Worship','worship songs'],['Focus','focus calm songs']];const L=[...GEN.map(g=>[g[0],'go',g[1]]),...M.map(m=>[m[0],'moodplay',m[1]])];return `<div class="sec"><h2>Featured for you</h2></div><div class="ftg">${L.map((x,i)=>{const h=[350,205,150,28,270,175,330,45][i%8];return `<div class="ftb" style="--bc:hsl(${h} 38% 25%);--bt:hsl(${h} 75% 88%)" data-act="${x[1]}"${x[1]=='go'?` data-ap="1" data-id="g:${x[2]}"`:` data-q="${esc(x[2])}"`}>${esc(x[0])}</div>`}).join('')}</div>`};
+/* ---- r66: reveal more as you swipe/scroll; neon rests while scrolling ---- */
+{let on=0,tm=0,hr=null,lp=0;document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList){if(t.classList.contains('sh')){if(t.scrollLeft+t.clientWidth>t.scrollWidth-160)t.classList.add('m1');return}if(t.id=='main'&&t.scrollHeight-t.scrollTop-t.clientHeight<1100&&performance.now()-lp>450){lp=performance.now();document.querySelectorAll('.ggrid:not(.pg3),.biglist:not(.pg3)').forEach(g=>g.classList.add(g.classList.contains('pg2')?'pg3':'pg2'))}}if(!on){on=1;hr=document.querySelector('.hero');if(hr)hr.style.setProperty('--np','paused')}clearTimeout(tm);tm=setTimeout(()=>{on=0;if(hr)hr.style.removeProperty('--np')},140)},{capture:true,passive:true})}
 /* ---- account: boxes row ---- */
 {const _ac=acctV;acctV=function(){const h=_ac();return h.replace('<div class="statc">',`<div class="ggrid bxr">${bxs()}</div><div class="statc">`)+`<div class="acver">${verLine()}</div>`}}
 /* ---- lyrics full screen ---- */
