@@ -527,7 +527,7 @@ const noKey=()=>mode()!='demo'?'':`<div class="note">Demo mode: sample songs wit
 const shT={};const shSt=()=>ls.get('shc',{});
 function shGet(key){if(lists[key]&&shT[key]&&Date.now()-shT[key]<7200000)return lists[key];const o=shSt()[key];if(o&&Date.now()-o.t<7200000&&o.l&&o.l.length){shT[key]=o.t;lists[key]=o.l;return o.l}return null}
 function shPut(key,l){shT[key]=Date.now();try{const s=shSt(),K=['id','title','artist','art','d','yt','pend','dz','dl','src','ex','aid','alb','tp','rt','q'];s[key]={t:Date.now(),l:l.slice(0,16).map(t=>{const o={};K.forEach(k=>{if(t[k]!==undefined)o[k]=t[k]});return o})};const ks=Object.keys(s);if(ks.length>14)ks.sort((x,y)=>s[x].t-s[y].t).slice(0,ks.length-14).forEach(k=>delete s[k]);ls.set('shc',s)}catch(e){}}
-function shelf(key,title,p){{const m=String(p).match(/tags=(\w+)/);if(m)shelfTag[key]=m[1]}const hit0=shGet(key),hit=hit0&&hit0.filter(t=>!window.__ok||window.__ok(t));if(hit&&hit.length)return `<h2>${title}</h2><div class="sh" id="sh-${key}">${hit.map((t,i)=>card(t,key,i)).join('')}</div>`;setTimeout(()=>api(p).then(l=>{l=l.filter(t=>!window.__ok||window.__ok(t));lists[key]=l;shPut(key,l);const e=$('#sh-'+key);if(e)e.innerHTML=l.map((t,i)=>card(t,key,i)).join('')}).catch(()=>{const e=$('#sh-'+key);if(e)e.innerHTML='<div class="empty">Could not load</div>'}));return `<h2>${title}</h2><div class="sh" id="sh-${key}"></div>`}
+function shelf(key,title,p){{const m=String(p).match(/tags=(\w+)/);if(m)shelfTag[key]=m[1]}const hit0=shGet(key),hit=hit0&&hit0.filter(t=>!window.__ok||window.__ok(t));if(hit&&hit.length)window.__chk&&setTimeout(()=>{lists[key]=lists[key]||hit;__chk(key)},900);if(hit&&hit.length)return `<h2>${title}</h2><div class="sh" id="sh-${key}">${hit.map((t,i)=>card(t,key,i)).join('')}</div>`;setTimeout(()=>api(p).then(l=>{l=l.filter(t=>!window.__ok||window.__ok(t));lists[key]=l;shPut(key,l);window.__chk&&setTimeout(()=>__chk(key),600);const e=$('#sh-'+key);if(e)e.innerHTML=l.map((t,i)=>card(t,key,i)).join('')}).catch(()=>{const e=$('#sh-'+key);if(e)e.innerHTML='<div class="empty">Could not load</div>'}));return `<h2>${title}</h2><div class="sh" id="sh-${key}"></div>`}
 const shelfRaw=(k,p)=>shelf(k,'',p).replace('<h2></h2>','');
 const ban=(n,tag)=>{setTimeout(()=>api(catQ(tag)).then(l=>{const e=$('#bn-'+tag);if(e){if(l[0]&&l[0].art)e.style.backgroundImage=`linear-gradient(90deg,hsl(calc(var(--h) + 10) calc(9% * var(--sk)) 3.9% / 0.925) 28%,hsl(calc(var(--h) + 10) calc(9% * var(--sk)) 3.9% / 0.376)),url('${l[0].art}')`;e.querySelector('small').textContent='Discover '+l.length+' songs'}}).catch(()=>{}));return `<div class="ban" id="bn-${tag}" data-act="go" data-ap="1" data-id="g:${tag}"><b>${n}</b><small>Discover songs</small>${I('arrow')}</div>`};
 const recH=()=>{const _x=window.__recH&&window.__recH();if(_x)return _x;lists.rc=S.recent;return S.recent.length?`<div class="sec"><h2>Recently played</h2></div><div class="sh md">${S.recent.map((t,i)=>card(t,'rc',i)).join('')}</div>`:''};
@@ -603,7 +603,7 @@ function safePlay(t){const go=()=>{if(queue[idx]===t&&au.paused&&!window.__up)au
 const isLiked=t=>S.liked.some(x=>x.id==t.id);
 const coverImg=u=>{u=String(u);let c=[];const m=u.match(/ytimg\.com\/vi(?:_webp)?\/([^\/]+)\//);if(m){if(!window.__ds)c.push('https://i.ytimg.com/vi/'+m[1]+'/maxresdefault.jpg','https://i.ytimg.com/vi/'+m[1]+'/mqdefault.jpg')}c.push(hq(u,1200),hq(u,300),u);window.__cv=c;
 return `<img alt="" decoding="async" src="${c[0]}" data-i="0" onload="if(this.naturalWidth<=120&&+this.dataset.i<window.__cv.length-1){this.onerror();return}var r=this.naturalWidth/this.naturalHeight;this.parentNode&&this.parentNode.classList.toggle('cd',r<.92||r>1.08)" onerror="var c=window.__cv,i=+this.dataset.i+1;if(i<c.length){this.dataset.i=i;this.src=c[i]}else{var p=this.parentNode;if(p){p.style.backgroundImage=window.__sp||'';p.style.backgroundSize='cover';p.style.backgroundPosition='center'}this.style.display='none'}">`};
-const friendly=e=>{const m=String(e&&e.message||e||'');return /NotBot|blocked|confirm you|ReCaptcha|429/i.test(m)?'YouTube is blocking this phone for now. Open Settings, sign in to YouTube Music, then try again.':'Could not play: '+(m||'try again').slice(0,90)};
+const friendly=e=>{const m=String(e&&e.message||e||'');return /NotBot|blocked|confirm you|ReCaptcha|429/i.test(m)?'This song is not playing right now. Tap it again or pick another one. No sign-in is needed.':'Could not play: '+(m||'try again').slice(0,90)};
 const setH=(e,h)=>{if(e&&e.__h!==h){e.__h=h;e.innerHTML=h}};
 function ui(){const t=queue[idx];if(!t)return;const _k=(t.id||'')+'|'+(t.art||'')+'|'+t.title+'|'+idx+'|'+queue.length,fresh=_k!==window.__uik;window.__uik=_k;if(fresh)theme(t);const c=col(t.title);$('#mini').style.display='flex';
 if(fresh){$('#ma').style.cssText=artS(t);$('#ma').innerHTML=t.art?'':I('note');$('#cover').style.cssText=t.art?'':artS(t);$('#full').style.setProperty('--hu',hue(t.title));$('#full').style.setProperty('--art',t.art?"url('"+hq(t.art,300)+"')":'none');window.__sp=spic(t.id||t.title);$('#cover').innerHTML=t.art?coverImg(t.art):I('note',90)}
@@ -772,7 +772,7 @@ const pl=ytmPl.length?`<div class="sec"><h2>Your YouTube Music playlists</h2><sp
 const sh=ytmSh.map((s,si)=>`<div class="sec"><h2>${esc(s.title)}</h2><span class="ybadge">YT Music</span></div><div class="sh">${s.items.map(t=>ycard(t,'yh'+si)).join('')}</div>`).join('');
 return head+pl+sh};
 const ytmLib=()=>!ytm?'':`<div class="sec"><h2>YouTube Music</h2><span class="see">${ytmPl.length}</span></div><div class="pg"><div class="pc" data-act="go" data-id="ytm:liked"><div class="cv nw" style="border:0;background:linear-gradient(135deg,hsl(calc(var(--h) - 8) calc(100.0% * var(--sk)) 80.0%),hsl(calc(var(--h) + 4) calc(14% * var(--sk)) 17.6%));color:hsl(calc(var(--h) + 10) calc(6.8% * var(--sk)) 6.3%)">${I('heart',40)}</div><b>Liked music</b><span>YouTube Music</span></div>${ytmPl.map(p=>`<div class="pc" data-act="go" data-id="ytm:${esc(p.bid)}"><div class="cv" style="display:block">${artH(p,'art2',40)}</div><b>${esc(p.title)}</b><span>${esc(p.sub)}</span></div>`).join('')}</div>`;
-const ytmBtn=()=>!hasNat('ytmLogin')?'':ytm?`<button data-act="ytmout"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">${esc(ytm.name)}</b><small style="color:var(--m)"><i class="ydot ok" style="display:inline-block;margin-right:6px;vertical-align:middle"></i>Connected to YouTube Music. Tap to sign out.</small></span></button>`:`<button data-act="ytmin"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">Sign in to YouTube Music</b><small style="color:var(--m)">Shows your liked music, playlists and mixes.</small></span></button>`;
+const ytmBtn=()=>!hasNat('ytmLogin')?'':ytm?`<button data-act="ytmout"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">${esc(ytm.name)}</b><small style="color:var(--m)"><i class="ydot ok" style="display:inline-block;margin-right:6px;vertical-align:middle"></i>Connected to YouTube Music. Tap to sign out.</small></span></button>`:`<button data-act="ytmin"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">Sign in to YouTube Music (optional)</b><small style="color:var(--m)">Optional. Music plays without it. Shows your liked music and mixes.</small></span></button>`;
 window.bupeAuth=()=>ytmLoad();
 async function ytmLoad(silent){if(!window.__yS)window.__yS='connecting';let ok=false;try{ok=await ytmLoad0(silent)}catch(e){}
 if(ok===true&&ytm){window.__yS='ok';ls.set('ytmc',{ytm,sh:ytmSh,pl:ytmPl.slice(0,30)})}else if(ok===true){window.__yS='out';ls.set('ytmc',null)}else window.__yS='err';
@@ -935,7 +935,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r74',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r75',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['heart','New Library','Tracks, Playlists, Artists, Albums and Podcasts tabs, colourful Liked, Downloaded, Cached, Uploaded and Top songs boxes, and artist photos in flower shapes.'],['play','New Home','Quick tiles, Recommended Stations, Featured boxes and a neon line round Today\u2019s Top Hits.'],['shield','Pure black and lighter','No blur, plain black everywhere, lyrics that highlight the line being sung, and a much lighter player.']],
 [['play','No more flashing','The player buttons and cover no longer flash or redraw when you press them, and taps run only once.'],['plus','Pictures everywhere','Category tiles, empty playlists and songs without a cover now use the nice sample pictures, and the fresh green shows up in more places.'],['note','Lyrics offline','Lyrics are now saved on your phone after you see them once, and saved when you download a song, so they show without internet.'],['shield','Pure black and clean glass','No more brown, red or green patches. The whole app is now pure black with light, clear glass, a fresh Top Hits card and a pink glowing like button in the player.'],['play','Playing on','A green chip in the player shows where your music is playing, like your AirPods, Beats, other Bluetooth speakers, headphones or this phone.'],['plus','Glass playlist box','Making a new playlist now uses a clean glass box.'],['play','Right song, right screen','If YouTube has to use another version of a song, Bupe now only picks one with the same name and artist, and the screen always shows what is really playing.'],['note','Creator tools open again','Fixed the secret Creator tools screen.'],['share','Song links','Share a song link. Friends with Bupe open the song in the app, and friends without it are taken to download Bupe.'],['note','Pictures stay on your phone','Song and artist pictures are now kept on the phone, even after the phone cleans up, so they show quickly and without internet.'],['note','Tidier numbers','Your numbers show as gold graph tiles, and key boxes stay hidden once saved.'],['share','Share card with the song','The share card is shorter and prettier, copies the Bupe link, and sends 15 seconds of the song as a short video.'],['note','Creator tools in tabs','Announce, Button, Artist and GoatCounter each have their own tab, and your numbers show in gold tiles.'],['play','Songs start on their own','Songs now begin playing as soon as you tap them. No more opening the player to press play.'],['next','Skip fixed','After skipping, the song on the screen is now always the song you hear.'],['note','Better sound','Bupe now picks the best quality YouTube has for each song.'],['heart','Upgrade to official','Weak downloads, saved songs and artists that were not the real one are swapped for the official YouTube Music version.'],['note','YouTube playlists that were empty','Your saved YouTube playlists now load their songs, with a second method when the first one comes back empty.'],['play','Quicker taps','Buttons answer on the first tap.'],['shield','Clearer Creator tools','Announcement, Featured artist and Stats now have their own tabs, with a clear optional button section.'],['note','Featured artists','Every so often Bupe puts one artist in the spotlight on Home, with their picture and a song you can play right away.'],['play','Bring your Spotify playlists','Paste a link to your favourite Spotify playlist and Bupe turns it into your own playlist.'],['heart','Upcoming artists','Bupe will keep promoting songs from upcoming artists. Tell a friend to tell a friend!'],['note','YouTube Music sign-in and library','Signing in and loading your YouTube Music library has been rebuilt and should work now.'],['shield','Updates without installing','New features now arrive on their own. Bupe will tell you when to restart.'],['note','Announcements','News from Lament appears right in the app.'],['shield','Private user count','Bupe counts how many people open it each day, and which kinds of music are popular. Nothing personal is collected.']],
 [['shield','Smoother and cleaner','No more flashing when you switch screens or come back to the app, black glass without the brown haze, and lighter on your phone.']],
@@ -1626,6 +1626,37 @@ html.fcp #full .fart::after{height:60%;background:linear-gradient(#0000,color-mi
 .ah .arp .l1{margin:14px 0 0!important;padding:5px 2px!important;font-size:16px!important;font-weight:300!important;letter-spacing:.22em;border-top:1.5px solid #111!important;border-bottom:0!important}
 .ah .arp .l2{padding:3px 2px!important;font-size:26px!important;font-weight:800!important;border-top:1.5px solid #111!important;border-bottom:1.5px solid #111!important}
 .ah .arp,.ah .arp.dk{z-index:2!important}
+/* r75 light mode */
+html.light{--lbg:hsl(var(--ah) calc(var(--k)*34%) 96%);--ltx:#15151a;--lm:#62626a;--lf:rgba(0,0,0,.06);--lb:rgba(0,0,0,.09);--bg:var(--lbg)!important;--c:#fff!important;--c2:hsl(var(--ah) calc(var(--k)*20%) 92%)!important;--m:var(--lm)!important;--sf:#fff!important;--sf2:hsl(var(--ah) calc(var(--k)*20%) 92%)!important;color-scheme:light}
+html.light,html.light body,html.light #main{background:var(--lbg)!important;color:var(--ltx)!important}
+html.light #main :is(h1,h2,h3,b,strong,.lm b,.card b,.hh h1){color:var(--ltx)}
+html.light #main :is(span,small,p,em){color:var(--lm)}
+html.light #main :is(.chip,.tchip,.pill,.lsb,.lp,.ic.lsi,.ic.circ,.search,.hsr,.lsearch,.lsearch2,.pbtn,.statc,.qk,.qi,.qp span,.addc,.note,.lrow,.fb,.tbi,.mood,.nmi,.ach,.ban,.sw){background:var(--lf)!important;color:var(--ltx)!important;border-color:var(--lb)!important;box-shadow:none!important}
+html.light #main :is(.chip,.tchip,.pill,.lsb,.lp,.ic.lsi,.ic.circ,.search,.hsr,.lsearch,.lsearch2,.pbtn,.statc,.qk,.qi,.qp span,.addc,.lrow,.fb) :is(span,b,svg,i,input){color:var(--ltx);fill:currentColor}
+html.light #main input{color:var(--ltx)!important}
+html.light #main input::placeholder{color:var(--lm)}
+html.light #main :is(.chip.on,.tchip.on,.lp.on,.ic.lsi.on,.ph2 button.on){background:hsl(var(--ah) calc(var(--k)*60%) 80%)!important;color:#111!important}
+html.light #main :is(.gt,.ftb,.bx){background:var(--bt,#e8e8e8)!important;color:var(--bc,#222)!important}
+html.light #main :is(.gt,.ftb,.bx) :is(b,small,span){color:var(--bc,#222)!important}
+html.light #tabs,html.light #mini{background:rgba(255,255,255,.94)!important;border-color:rgba(0,0,0,.1)!important;box-shadow:0 2px 14px rgba(0,0,0,.12)!important;color:var(--ltx)!important}
+html.light #tabs button,html.light #mini :is(b,span,.ic,svg){color:var(--ltx)!important;fill:currentColor}
+html.light #tabs button.on .ti{background:hsl(var(--ah) calc(var(--k)*60%) 80%)!important;color:#111!important}
+html.light #mini small,html.light #mini span{color:var(--lm)!important}
+html.light .tbt,html.light .tbi{background:rgba(255,255,255,.9)!important;color:var(--ltx)!important;border-color:rgba(0,0,0,.1)!important}
+html.light .tbt *,html.light .tbi *{color:var(--ltx)!important;fill:currentColor}
+html.light #sheet .sc{background:#fff!important;color:var(--ltx)!important}
+html.light #sheet .sc :is(b,span,small,button,div,p){color:var(--ltx)}
+html.light #sheet .sc small,html.light #sheet .sc span.d{color:var(--lm)}
+html.light #sheet:has(.stk),html.light #sheet:has(.stk) .sc{background:var(--lbg)!important}
+html.light .stk .stb{background:var(--lf)!important;color:var(--ltx)}
+html.light .stk .stb svg{fill:var(--ltx)}
+html.light .ah .arp .l1,html.light .ah .arp .l2{color:#111!important}
+html.light .rrow,html.light .row{color:var(--ltx)}
+html.light .row :is(b,.t){color:var(--ltx)}
+html.light .row small,html.light .row span{color:var(--lm)}
+html.light #main .hh h1 .w1{color:hsl(var(--ah) 70% 38%)!important}html.light #main .hh h1 .w2{color:hsl(calc(var(--ah) + 70) 65% 38%)!important}html.light #main .hh h1 .w3{color:hsl(calc(var(--ah) + 150) 60% 36%)!important}html.light #main .hh h1 .w4{color:hsl(calc(var(--ah) + 230) 65% 40%)!important}
+html.light .hero{box-shadow:none!important}
+html.light .hero :is(b,h2,h3,span,small){color:inherit}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1744,15 +1775,23 @@ return r}}
 {const _dlOne=dlOne;dlOne=async function(t){if(t.pend&&!t.yt&&!t.dl){try{await mpResolve(t)}catch(e){return false}}return _dlOne(t)}}
 
 /* ---------- parallel search: Deezer + YouTube, merged ---------- */
+const QUAL=/\b(remix|live|acoustic|instrumental|slowed|sped|nightcore|cover|karaoke|version|reverb|extended|mashup|edit|demo|piano|8d)\b/g;
+const coreK=s=>{let x=String(s||'').toLowerCase();x=x.replace(/[\(\[][^\)\]]*(official|lyric|video|audio|visuali[sz]er|hd|hq|4k|mv|music|explicit|clean|full|remaster|prod|feat|ft)[^\)\]]*[\)\]]/g,' ').replace(/\b(official|lyrics?|lyric video|music video|video|audio|visuali[sz]er|hd|hq|4k|mv|explicit|remastered?|full song|new)\b/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ');const q=(x.match(QUAL)||[]).sort().join(',');return nrm(x.replace(QUAL,' ').replace(/\s*[-|:]\s*.*$/,m=>m)).replace(/\s+/g,' ').trim()+'#'+q};
+const dupT=(a,b)=>{const x=coreK(a.title),y=coreK(b.title);if(x!=y||x.startsWith('#'))return false;const p=nrm(a.artist),q=nrm(b.artist);if(a.yt||b.yt||(a.pend&&!a.src)!=(b.pend&&!b.src))return true;return!p||!q||p.includes(q)||q.includes(p)||p.split(' ')[0]==q.split(' ')[0]};
+window.__dupT=dupT;
 async function mpSearch(q){if(!MPon())return api('search='+enc(q));
 const ql=q.toLowerCase(),alt=ALT.test(ql);
 const [d,y]=await Promise.allSettled([raceT(dz('/search?q='+enc(q)+'&limit=20').then(j=>(j.data||[]).map(x=>dzTr(x)).filter(t=>t.artist&&t.title)),2500),api('search='+enc(q))]);
 const dl=d.status=='fulfilled'?d.value:[];let yl=y.status=='fulfilled'?y.value:[];
 if(d.status!='fulfilled'&&y.status!='fulfilled')throw new Error('no source');
 if(!alt)yl=yl.map((t,i)=>({t,i,p:ALT.test(t.rt||t.title)?1:0})).sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>x.t);
-const seen=[],out=[];[...dl.slice(0,14),...yl].forEach(t=>{if(seen.some(o=>sameT(o,t)))return;seen.push(t);t.q=q;out.push(t)});
+const seen=[],out=[];[...dl.slice(0,14),...yl].forEach(t=>{if(seen.some(o=>sameT(o,t)||dupT(o,t)))return;seen.push(t);t.q=q;out.push(t)});
 const fin=out.slice(0,30);setTimeout(()=>{fin.filter(t=>t.pend&&!t.yt).slice(0,3).forEach((t,k)=>mpResolve(t).then(()=>{if(k==0&&t.yt)try{ytUrl(t.yt).catch(()=>{})}catch(e){}}).catch(()=>{}))},400);return fin}
-function renderRes(l,q){const r=$('#res');if(!r)return;lists.s=l;r.innerHTML=l.length?l.map((t,i)=>row(t,'s',i)).join(''):'<div class="empty">No results for that search.</div>'}
+function renderRes(l,q){const r=$('#res');if(!r)return;lists.s=l;r.innerHTML='<div id="srx"></div>'+(l.length?l.map((t,i)=>row(t,'s',i)).join(''):'<div class="empty">No results for that search.</div>');srxFill(q)}
+async function srxFill(q){try{const [ra,rb]=await Promise.allSettled([dz('/search/artist?q='+enc(q)+'&limit=3',900000),dz('/search/album?q='+enc(q)+'&limit=12',900000)]);const ar=ra.status=='fulfilled'?(ra.value.data||[]):[],qq=nrm(q);let top=ar.find(a=>{const n=nrm(a.name);return n&&(qq==n||qq.includes(n)||n.includes(qq))});let al=[];if(top){try{const j=await dz('/artist/'+top.id+'/albums?limit=30',900000);al=(j.data||[])}catch(e){}}
+if(!al.length&&rb.status=='fulfilled')al=rb.value.data||[];
+const seen={},A=al.filter(a=>{const k=nrm(a.title);if(seen[k])return false;seen[k]=1;return true}).slice(0,16).map(a=>({id:a.id,title:a.title,cover:a.cover_xl||a.cover_big||a.cover_medium||a.cover,year:(a.release_date||'').slice(0,4),type:a.record_type=='single'?'Single':a.record_type=='ep'?'EP':'Album',artist:(a.artist&&a.artist.name)||(top&&top.name)||''}));A.forEach(x=>ALR[x.id]=x);
+const e=$('#srx'),qe=$('#q');if(!e||!qe||qe.value.trim()!=q.trim())return;let h='';if(top)h+='<h2>Artist</h2><div class="sh">'+relH([{name:top.name,pic:top.picture_xl||top.picture_big||top.picture_medium}])+'</div>';if(A.length)h+='<h2>'+(top?'Albums, EPs and singles':'Albums')+'</h2><div class="sh">'+A.map(albCard).join('')+'</div>';e.innerHTML=h}catch(e){}}
 doSearch=async function(q){const r=$('#res');if(!q)return draw();r.innerHTML='<div class="empty">Searching…</div>';try{renderRes(await mpSearch(q),q)}catch(e){r.innerHTML='<div class="empty">Could not reach the music source.</div>'}};
 let lsT=0;document.addEventListener('input',e=>{if(!e.target||e.target.id!='q')return;clearTimeout(lsT);const v=e.target.value.trim();if(v.length<2)return;lsT=setTimeout(async()=>{try{const l=await mpSearch(v);const q=$('#q');if(q&&view.n=='search'&&q.value.trim()==v)renderRes(l,v)}catch(e){}},400)});
 
@@ -2372,7 +2411,7 @@ window.__ftH=()=>{const M=[['Chill','chill relaxing songs'],['Commute','commute 
 {const f0=au.ontimeupdate;let lt=0;au.ontimeupdate=()=>{const fl=$('#full'),o=fl&&fl.classList.contains('open'),n=performance.now();if(!o&&n-lt<1000)return;lt=n;f0()}}
 /* ---- r70: Settings, restructured: Appearance (Material 3 themes, liquid glass), music, data ---- */
 const PALS=[['song','Song',''],['262','Violet'],['222','Blue'],['196','Sky'],['172','Teal'],['140','Green'],['84','Lime'],['48','Yellow'],['28','Orange'],['4','Red'],['335','Pink'],['295','Orchid']];
-const applyAp=window.applyAp=()=>{const A=AP(),h=document.documentElement.classList;h.toggle('noglass',!A.glass);h.toggle('noneon',!A.neon);h.toggle('lite',!!A.lite);h.toggle('fcp',!!A.fcp);h.toggle('tint',A.surf=='tint');window.__myPaint&&window.__myPaint()};
+const applyAp=window.applyAp=()=>{const A=AP(),h=document.documentElement.classList;h.toggle('noglass',!A.glass);h.toggle('noneon',!A.neon);h.toggle('lite',!!A.lite);h.toggle('fcp',!!A.fcp);h.toggle('light',!!A.light);h.toggle('tint',A.surf=='tint');window.__myPaint&&window.__myPaint()};
 applyAp();
 let setPre='';
 const setUI=window.setUI=()=>{const sc=$('#sheet .sc');if(!sc)return;const keep=sc.scrollTop;
@@ -2388,6 +2427,7 @@ ${sec('Appearance')}
 <div class="pgrid">${dots}</div>
 ${sw('black','Pure black','Off gives a dark Material 3 surface in your colour.',A.surf=='black')}
 ${sw('glass','Liquid glass','Shiny glass on the docks, top bar and player.',A.glass)}
+${sw('light','Light mode','White screens with your song colour.',A.light)}
 ${sw('fcp','Full cover player','Big picture across the top of the player.',A.fcp)}
 ${sw('neon','Neon line','Moving colours round Today\u2019s Top Hits.',A.neon)}
 ${sw('lite','Lite mode','Fewer pictures and no motion. Best for small phones.',A.lite)}
@@ -2409,9 +2449,15 @@ window.__ai=t=>{const s=(t.title||'')+' | '+(t.artist||'');return /\bAI\b|\bA\.I
 window.__ok=t=>{if(!t)return false;try{const b=ls.get('mpbad',{}),w=b[t.id];if(w&&Date.now()-w<12096e5)return false;if(AP().noai!==0&&window.__ai(t))return false}catch(e){}return true};
 {try{if(!ls.get('autolite2',0)){ls.set('autolite2',1);const m=navigator.deviceMemory;if(m&&m<=4){const A=AP();A.lite=1;ls.set('ap',A);applyAp();setTimeout(()=>toast('Lite mode is on for your phone. You can turn it off in Settings.'),6000)}}}catch(e){}}
 {let nw=null;const alb2=a=>({id:a.id,title:a.title,cover:a.cover_xl||a.cover_big||a.cover_medium||a.cover,year:(a.release_date||'').slice(0,4),type:a.record_type=='single'?'Single':'Album',artist:(a.artist&&a.artist.name)||''});
-const fill=()=>{if(nw){paint();return}nw=1;dz('/editorial/0/releases?limit=24',3600000).then(async j=>{const A=(j.data||[]).slice(0,20);window.__nwA=A.map(alb2);window.__nwA.forEach(x=>ALR[x.id]=x);const T=[];await Promise.all(A.slice(0,10).map(a=>dz('/album/'+a.id+'/tracks?limit=1',3600000).then(r=>{const x=(r.data||[])[0];if(x){x.artist=x.artist||a.artist;T.push(dzTr(x,a))}}).catch(()=>{})));window.__nwT=T.filter(window.__ok);lists.nw=window.__nwT;paint()}).catch(()=>{nw=null})};
+const fill=()=>{if(nw){paint();return}nw=1;dz('/editorial/0/releases?limit=24',3600000).then(async j=>{const A=(j.data||[]).slice(0,20);window.__nwA=A.map(alb2);window.__nwA.forEach(x=>ALR[x.id]=x);const T=[];await Promise.all(A.slice(0,10).map(a=>dz('/album/'+a.id+'/tracks?limit=1',3600000).then(r=>{const x=(r.data||[])[0];if(x){x.artist=x.artist||a.artist;T.push(dzTr(x,a))}}).catch(()=>{})));window.__nwT=T.filter(window.__ok);lists.nw=window.__nwT;paint();window.__chk&&__chk('nw')}).catch(()=>{nw=null})};
 const paint=()=>{const s=$('#nwS'),a=$('#nwA');if(s&&window.__nwT&&window.__nwT.length)s.innerHTML=window.__nwT.map((t,i)=>card(t,'nw',i)).join('');if(a&&window.__nwA)a.innerHTML=window.__nwA.map(albCard).join('');['nwS','nwA'].forEach(k=>{const e=$('#'+k);if(e&&e.innerHTML)e.previousElementSibling.hidden=false})};
 window.__nwH=()=>{if(mode()=='demo')return'';lists.nw=window.__nwT||[];setTimeout(fill,50);return `<div class="sec"><h2>New songs</h2></div><div class="sh" id="nwS">${(window.__nwT||[]).map((t,i)=>card(t,'nw',i)).join('')}</div><div class="sec"><h2>New albums</h2></div><div class="sh" id="nwA">${(window.__nwA||[]).map(albCard).join('')}</div>`}}
+/* ---- r75: check songs play before showing them ---- */
+{const OKS=ls.get('mpok',{}),q=[],maybe=[];let busy=0,okN=0,failN=0;const now=Date.now();Object.keys(OKS).forEach(k=>{if(now-OKS[k]>864e5)delete OKS[k]});
+const hide=(k,t)=>{try{document.querySelectorAll('[data-k="'+k+'"]').forEach(e=>{const l=lists[k];if(l&&l[+e.dataset.i]===t)e.remove()})}catch(e){}};
+const test=async t=>{try{if(t.pend&&!t.yt&&!t.src)await mpResolve(t);if(t.yt)await raceT(ytUrl(t.yt),20000);return 1}catch(e){const m=String(e&&e.message||e);return /timeout|network|fetch|offline/i.test(m)?2:0}};
+const pump=()=>{while(busy<2&&q.length){const [k,t]=q.shift();busy++;test(t).then(r=>{if(r==1){okN++;OKS[t.id]=Date.now();ls.set('mpok',OKS);maybe.splice(0).forEach(([k2,t2])=>{window.__mb(t2);hide(k2,t2)})}else if(r==0){failN++;if(okN>0){window.__mb(t);hide(k,t)}else maybe.push([k,t])}}).catch(()=>{}).finally(()=>{busy--;setTimeout(pump,okN||failN<4?200:5000)})}};
+window.__chk=key=>{if(!navigator.onLine)return;const l=lists[key]||[];l.slice(0,12).forEach(t=>{if(!t||t.local||t.dl||OKS[t.id])return;if(q.some(x=>x[1]===t))return;q.push([key,t])});pump()}}
 /* ---- account: boxes row ---- */
 {const _ac=acctV;acctV=function(){const h=_ac();return h.replace('<div class="statc">',`<div class="ggrid bxr">${bxs()}</div><div class="statc">`)+`<div class="acver">${verLine()}</div>`}}
 /* ---- lyrics full screen ---- */
@@ -2469,6 +2515,7 @@ au.addEventListener('timeupdate',syncLy);au.addEventListener('seeked',()=>{lyI=-
 {const _dp=drawPane;drawPane=async function(){lyI=-2;const r=await _dp.apply(this,arguments);syncLy();return r}}
 /* ---------- stuck song watchdog ---------- */
 const markBad=t=>{const o=ls.get('mpbad',{}),ks=Object.keys(o);if(ks.length>200)ks.sort((a,b)=>o[a]-o[b]).slice(0,60).forEach(k=>delete o[k]);o[t.id]=Date.now();ls.set('mpbad',o)};
+window.__mb=markBad;
 const isBad=t=>{const v=ls.get('mpbad',{})[t.id];return !!v&&Date.now()-v<20*60000};
 au.addEventListener('playing',()=>{const t=queue[idx];if(!t)return;t.__ok=1;try{const b=ls.get('mpbad',{});if(b[t.id]){delete b[t.id];ls.set('mpbad',b)}
 const o=ls.get('mpm2',{}),e=o[t.id];if(e&&e.c&&t.yt&&e.c[0]&&e.c[0].yt!=t.yt){const k=e.c.findIndex(c=>c.yt==t.yt);if(k>0)e.c.unshift(e.c.splice(k,1)[0]);else if(k<0){const c=(t.cands||[]).find(c=>c.yt==t.yt);if(c)e.c.unshift({yt:c.yt,d:c.d,title:c.title,artist:c.artist,art:c.art,sc:c.sc?1:0,tp:c.tp?1:0,rt:c.rt});e.c=e.c.slice(0,3)}ls.set('mpm2',o)}}catch(e){}});
