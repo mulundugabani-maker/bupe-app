@@ -935,7 +935,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r78',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r81',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['play','Light mode and premium colours','Choose Light or Dark in Settings, with richer theme colours. The docks follow the song that is playing.'],['heart','Better search','One result per song, plus the artist and their albums, EPs and singles.'],['shield','Cleaner music','New songs and new albums on Home, hide AI music, and unplayable songs are hidden.'],['play','Skip silent starts','Jumps past empty sound at the start of a song.'],['heart','New Library','Tracks, Playlists, Artists, Albums and Podcasts tabs, colourful Liked, Downloaded, Cached, Uploaded and Top songs boxes, and artist photos in flower shapes.'],['play','New Home','Quick tiles, Recommended Stations, Featured boxes and a neon line round Today\u2019s Top Hits.'],['shield','Pure black and lighter','No blur, plain black everywhere, lyrics that highlight the line being sung, and a much lighter player.']],
 [['play','No more flashing','The player buttons and cover no longer flash or redraw when you press them, and taps run only once.'],['plus','Pictures everywhere','Category tiles, empty playlists and songs without a cover now use the nice sample pictures, and the fresh green shows up in more places.'],['note','Lyrics offline','Lyrics are now saved on your phone after you see them once, and saved when you download a song, so they show without internet.'],['shield','Pure black and clean glass','No more brown, red or green patches. The whole app is now pure black with light, clear glass, a fresh Top Hits card and a pink glowing like button in the player.'],['play','Playing on','A green chip in the player shows where your music is playing, like your AirPods, Beats, other Bluetooth speakers, headphones or this phone.'],['plus','Glass playlist box','Making a new playlist now uses a clean glass box.'],['play','Right song, right screen','If YouTube has to use another version of a song, Bupe now only picks one with the same name and artist, and the screen always shows what is really playing.'],['note','Creator tools open again','Fixed the secret Creator tools screen.'],['share','Song links','Share a song link. Friends with Bupe open the song in the app, and friends without it are taken to download Bupe.'],['note','Pictures stay on your phone','Song and artist pictures are now kept on the phone, even after the phone cleans up, so they show quickly and without internet.'],['note','Tidier numbers','Your numbers show as gold graph tiles, and key boxes stay hidden once saved.'],['share','Share card with the song','The share card is shorter and prettier, copies the Bupe link, and sends 15 seconds of the song as a short video.'],['note','Creator tools in tabs','Announce, Button, Artist and GoatCounter each have their own tab, and your numbers show in gold tiles.'],['play','Songs start on their own','Songs now begin playing as soon as you tap them. No more opening the player to press play.'],['next','Skip fixed','After skipping, the song on the screen is now always the song you hear.'],['note','Better sound','Bupe now picks the best quality YouTube has for each song.'],['heart','Upgrade to official','Weak downloads, saved songs and artists that were not the real one are swapped for the official YouTube Music version.'],['note','YouTube playlists that were empty','Your saved YouTube playlists now load their songs, with a second method when the first one comes back empty.'],['play','Quicker taps','Buttons answer on the first tap.'],['shield','Clearer Creator tools','Announcement, Featured artist and Stats now have their own tabs, with a clear optional button section.'],['note','Featured artists','Every so often Bupe puts one artist in the spotlight on Home, with their picture and a song you can play right away.'],['play','Bring your Spotify playlists','Paste a link to your favourite Spotify playlist and Bupe turns it into your own playlist.'],['heart','Upcoming artists','Bupe will keep promoting songs from upcoming artists. Tell a friend to tell a friend!'],['note','YouTube Music sign-in and library','Signing in and loading your YouTube Music library has been rebuilt and should work now.'],['shield','Updates without installing','New features now arrive on their own. Bupe will tell you when to restart.'],['note','Announcements','News from Lament appears right in the app.'],['shield','Private user count','Bupe counts how many people open it each day, and which kinds of music are popular. Nothing personal is collected.']],
 [['shield','Smoother and cleaner','No more flashing when you switch screens or come back to the app, black glass without the brown haze, and lighter on your phone.']],
@@ -1695,6 +1695,33 @@ html.light :is(#wn,#wrpo,#upd,#gask,#onb,#bsplash,#sup,#wst) :is(span,small,p){c
 html.np:not(.light) :is(.tbt,.tbi){background:var(--glass),linear-gradient(135deg,hsl(var(--ah) calc(var(--k)*58% + 4%) 26%),hsl(calc(var(--ah) + 14) calc(var(--k)*50% + 3%) 13%))!important}
 html.np.light :is(.tbt,.tbi){background:linear-gradient(135deg,hsl(var(--ah) calc(var(--k)*70% + 4%) 94%),hsl(calc(var(--ah) + 14) calc(var(--k)*60% + 4%) 85%))!important;border-color:hsl(var(--ah) calc(var(--k)*50%) 78%)!important}
 html.np.light #main :is(.tbt,.tbi,.ic.circ.tbi){background:linear-gradient(135deg,hsl(var(--ah) calc(var(--k)*70% + 4%) 94%),hsl(calc(var(--ah) + 14) calc(var(--k)*60% + 4%) 85%))!important;border-color:hsl(var(--ah) calc(var(--k)*50%) 78%)!important}
+/* r79 clearer settings */
+#sheet:has(.stk) .stt{font-size:13px!important;letter-spacing:.14em;font-weight:800;margin:22px 0 8px!important;opacity:1!important;color:var(--g)!important}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot){display:flex!important;align-items:center;gap:14px;width:100%;margin:8px 0!important;padding:14px 16px!important;border-radius:18px!important;background:rgba(255,255,255,.07)!important;border:1.5px solid rgba(255,255,255,.12)!important;text-align:left}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot) b{font-size:16px;font-weight:700!important;color:#fff}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot) small{font-size:13px;line-height:1.35;color:rgba(255,255,255,.72)!important;font-weight:500}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot):has(svg){border-color:var(--g)!important;background:hsl(var(--ah) calc(var(--k)*50%) 20% / .55)!important}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot) span:first-child{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot):has(svg) span:first-child{background:var(--g);border-color:var(--g);color:#111!important}
+#sheet:has(.stk) .sc>button:not(.swr):not(.pdot) span:first-child svg{width:16px;height:16px;fill:#111!important;color:#111}
+.swr b{font-size:16.5px!important;font-weight:700!important}.swr small{font-size:13px!important;line-height:1.35}
+.sw{background:rgba(255,255,255,.22)!important;border:2px solid rgba(255,255,255,.35)!important;box-sizing:border-box}
+.sw.on{border-color:transparent!important}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot){background:#fff!important;border-color:var(--lb)!important}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot) b{color:var(--ltx)!important}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot) small{color:var(--lm)!important}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot):has(svg){background:hsl(var(--ah) calc(var(--k)*60%) 94%)!important;border-color:hsl(var(--ah) calc(var(--k)*62% + 6%) 38%)!important}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot) span:first-child{border-color:rgba(0,0,0,.25)}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot):has(svg) span:first-child{background:hsl(var(--ah) calc(var(--k)*62% + 6%) 38%);border-color:transparent}
+html.light #sheet:has(.stk) .sc>button:not(.swr):not(.pdot) span:first-child svg{fill:#fff!important}
+html.light #sheet:has(.stk) .stt{color:hsl(var(--ah) calc(var(--k)*62% + 6%) 38%)!important}
+html.light .sw{background:rgba(0,0,0,.14)!important;border-color:rgba(0,0,0,.28)!important}
+html.light .sw u{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+html.light .sw.on{background:hsl(var(--ah) calc(var(--k)*62% + 6%) 38%)!important}
+html.light .swr b{color:var(--ltx)!important}html.light .swr small{color:var(--lm)!important}
+/* r79 light liquid glass close to the dark glass */
+html.light:not(.noglass) #tabs,html.light:not(.noglass) #mini,html.light:not(.noglass) :is(.tbt,.tbi){background:radial-gradient(90% 140% at 10% -30%,rgba(255,255,255,.95),rgba(255,255,255,0) 52%),radial-gradient(70% 100% at 100% 130%,hsl(var(--ah) calc(var(--k)*80%) 80% / .55),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.28)),hsl(var(--ah) calc(var(--k)*40%) 94%)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,1),inset 0 -1px 1px rgba(255,255,255,.7),inset 0 0 0 1px hsl(var(--ah) calc(var(--k)*50%) 72% / .55),0 10px 26px hsl(var(--ah) calc(var(--k)*60%) 35% / .2)!important}
+html.np.light:not(.noglass) #tabs,html.np.light:not(.noglass) #mini,html.np.light:not(.noglass) :is(.tbt,.tbi),html.np.light:not(.noglass) #main :is(.tbt,.tbi){background:radial-gradient(90% 140% at 10% -30%,rgba(255,255,255,.9),rgba(255,255,255,0) 52%),radial-gradient(70% 100% at 100% 130%,hsl(var(--ah) calc(var(--k)*85%) 74% / .7),transparent 62%),linear-gradient(135deg,hsl(var(--ah) calc(var(--k)*70% + 4%) 91%),hsl(calc(var(--ah) + 14) calc(var(--k)*60% + 4%) 82%))!important}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -1773,7 +1800,8 @@ return out.map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).map(x=>x.c).sli
 async function mpCands(t){const asked=(t.title+' '+t.artist+' '+(t.q||'')).toLowerCase(),pa=primArt(t.artist),ct=coreTitle(t.title);
 {let pre=[];try{pre=await ytmCands(t,asked)}catch(e){}if(pre.length)return pre}
 const pass=async q=>{let l=[];try{l=await yt('search='+enc(q)+'&raw=1')}catch(e){}return(l||[]).filter(c=>c&&c.yt).map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).map(x=>x.c)};
-let l1=await pass(t.artist+' '+t.title);if(!l1.length)l1=await pass(t.title+' '+t.artist+' audio');
+const B2=typeof BETA!=='undefined'&&BETA;let l1=await pass(B2?t.artist+' '+t.title+' official audio':t.artist+' '+t.title);if(!l1.length&&B2)l1=await pass(t.artist+' '+t.title);if(!l1.length)l1=await pass(t.title+' '+t.artist+' audio');
+if(!l1.length&&B2&&hasNat('youtubeFor')){try{const r=JSON.parse(await raceT(natCall('youtubeFor',JSON.stringify({artist:primArt(t.artist),title:coreTitle(t.title),dur:t.d||0})),12000));if(r&&r.id){const v=String(r.id).replace('yt:','');l1=[{id:'y'+v,yt:v,title:r.title,rt:r.title,artist:r.artist,art:String(r.artworkUrl||'').replace(/'/g,'%27'),d:r.durationSec||0,src:'',dl:''}]}}catch(e){}}
 const okN=c=>overlap(nrm(coreTitle(t.title)),nrm(coreTitle(c.title||'')))>=.5&&(!nrm(pa)||nrm((c.artist||'')+' '+(c.rt||'')+' '+(c.title||'')).includes(nrm(pa)));l1=l1.filter(okN);let loose=l1.slice(0,6),good=l1.filter(c=>inWin(c,t));
 if(t.d&&!good.length){const q2=ct+' '+pa;if(q2.trim()&&q2!=t.artist+' '+t.title){const l2=await pass(q2);good=l2.filter(c=>okN(c)&&inWin(c,t));if(!loose.length)loose=l2.filter(okN).slice(0,6)}}
 if(t.d&&!good.length){good=await scBoth(t,asked)}
@@ -1819,12 +1847,15 @@ const dupT=(a,b)=>{const x=coreK(a.title),y=coreK(b.title);if(x!=y||x.startsWith
 window.__dupT=dupT;
 async function mpSearch(q){if(!MPon())return api('search='+enc(q));
 const ql=q.toLowerCase(),alt=ALT.test(ql);
-const [d,y]=await Promise.allSettled([raceT(dz('/search?q='+enc(q)+'&limit=20').then(j=>(j.data||[]).map(x=>dzTr(x)).filter(t=>t.artist&&t.title)),2500),api('search='+enc(q))]);
-const dl=d.status=='fulfilled'?d.value:[];let yl=y.status=='fulfilled'?y.value:[];
-if(d.status!='fulfilled'&&y.status!='fulfilled')throw new Error('no source');
+const WON=typeof BETA!=='undefined'&&BETA&&hasNat('searchAll');
+const [d,y,w]=await Promise.allSettled([raceT(dz('/search?q='+enc(q)+'&limit=20').then(j=>(j.data||[]).map(x=>dzTr(x)).filter(t=>t.artist&&t.title)),2500),api('search='+enc(q)),WON?raceT(natCall('searchAll',JSON.stringify({q})).then(JSON.parse),17000):Promise.resolve([])]);
+const W=(w.status=='fulfilled'?w.value:[]).map(window.__webTr).filter(Boolean),WY=W.filter(x=>x.yt),WD=W.filter(x=>!x.yt);
+const dl=d.status=='fulfilled'?d.value:[];let yl=y.status=='fulfilled'?y.value:[];if(WY.length)yl=WY;
+if(d.status!='fulfilled'&&y.status!='fulfilled'&&!W.length)throw new Error('no source');
 if(!alt)yl=yl.map((t,i)=>({t,i,p:ALT.test(t.rt||t.title)?1:0})).sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>x.t);
-const seen=[],out=[];[...dl.slice(0,14),...yl].forEach(t=>{if(seen.some(o=>sameT(o,t)||dupT(o,t)))return;seen.push(t);t.q=q;out.push(t)});
+const seen=[],out=[];[...dl.slice(0,14),...WD.filter(x=>x.it),...yl,...WD.filter(x=>!x.it)].forEach(t=>{if(seen.some(o=>sameT(o,t)||dupT(o,t)))return;seen.push(t);t.q=q;out.push(t)});
 const fin=out.slice(0,30);setTimeout(()=>{fin.filter(t=>t.pend&&!t.yt).slice(0,3).forEach((t,k)=>mpResolve(t).then(()=>{if(k==0&&t.yt)try{ytUrl(t.yt).catch(()=>{})}catch(e){}}).catch(()=>{}))},400);return fin}
+window.__mpSearch=mpSearch;
 function renderRes(l,q){const r=$('#res');if(!r)return;lists.s=l;r.innerHTML='<div id="srx"></div>'+(l.length?l.map((t,i)=>row(t,'s',i)).join(''):'<div class="empty">No results for that search.</div>');srxFill(q)}
 async function srxFill(q){try{const [ra,rb]=await Promise.allSettled([dz('/search/artist?q='+enc(q)+'&limit=3',900000),dz('/search/album?q='+enc(q)+'&limit=12',900000)]);const ar=ra.status=='fulfilled'?(ra.value.data||[]):[],qq=nrm(q);let top=ar.find(a=>{const n=nrm(a.name);return n&&(qq==n||qq.includes(n)||n.includes(qq))});let al=[];if(top){try{const j=await dz('/artist/'+top.id+'/albums?limit=30',900000);al=(j.data||[])}catch(e){}}
 if(!al.length&&rb.status=='fulfilled')al=rb.value.data||[];
@@ -2463,9 +2494,9 @@ const dots=PALS.map(p=>{const s=p[0]=='song'?['#ff8fb1','#ffcf8a','#8fd8ff','#23
 sc.innerHTML=`<div class="stk"><button class="ic stb" data-act="sx" aria-label="Back">${I('back')}</button>Settings</div>
 ${sec('Appearance')}
 <div class="pgrid">${dots}</div>
-${sw('black','Pure black','Off gives a dark Material 3 surface in your colour.',A.surf=='black')}
+${A.light?'':sw('black','Pure black','Off gives a dark Material 3 surface in your colour.',A.surf=='black')}
 ${sw('glass','Liquid glass','Shiny glass on the docks, top bar and player.',A.glass)}
-${sw('light','Light mode','White screens with your song colour.',A.light)}
+${sw('light','Light mode','On: white screens. Off: dark screens.',A.light)}
 ${sw('fcp','Full cover player','Big picture across the top of the player.',A.fcp)}
 ${sw('neon','Neon line','Moving colours round Today\u2019s Top Hits.',A.neon)}
 ${sw('lite','Lite mode','Fewer pictures and no motion. Best for small phones.',A.lite)}
@@ -2475,7 +2506,6 @@ ${sw('noai','Hide AI music','Hides songs made by AI from suggestions and lists.'
 ${opt('setauto','','Auto (Recommended)','Deezer for clean titles, covers and albums. YouTube for the audio.',on)}
 ${opt('setsrc','yt','YouTube only','Search any song. Plays the audio only. Free.',m=='yt'&&!on)}
 ${opt('setsrc','audius','Audius','Free streams from independent artists. No sign-up.',m=='audius')}
-${opt('setsrc','jamendo','Jamendo','Free Creative Commons music. Needs a client ID.',m=='jamendo')}
 ${opt('setsrc','demo','Demo','Sample songs with placeholder tones.',m=='demo')}
 <button data-act="pipemine"><span style="width:24px;flex:none"></span><span><b style="display:block;font-weight:600">My own YouTube server</b><small style="color:var(--m)">${ls.get('pipeMine','')?'Using '+esc(ls.get('pipeMine','')):'Optional. Add your own Piped address.'}</small></span></button>
 ${sec('Data')}
@@ -2505,6 +2535,23 @@ const d=buf.getChannelData(0),sr=buf.sampleRate,w=Math.round(sr*.02);let first=-
 if(first>1.6&&first<20&&(au.currentSrc||au.src)===key&&au.currentTime<first-.5&&!au.paused){au.currentTime=Math.max(0,first-.25);try{toast('Skipped the silent start')}catch(e){}}}catch(e){}busy=0};
 au.addEventListener('playing',()=>{setTimeout(run,400)});au.addEventListener('emptied',()=>{lastSrc=''})}
 {const _ui=ui;ui=function(){const r=_ui.apply(this,arguments);try{if(queue[idx])document.documentElement.classList.add('np')}catch(e){}return r}}
+/* ---- r80 (Beta): open web audio, cleaner titles, spec scoring ---- */
+{const isB=()=>typeof BETA!=='undefined'&&BETA;
+const RE_PB=/\s*[\(\[][^\)\]]*\b(?:official|video|audio|lyrics?|prod\.?|hd|hq|4k|visuali[sz]er)\b[^\)\]]*[\)\]]/gi;
+const _ct=cleanTitle;
+cleanTitle=function(s){if(!isB())return _ct(s);let t=String(s||'');for(let i=0;i<3;i++)t=t.replace(RE_PB,'');const p=t.replace(/\s+(?:\||\/\/)\s+.*$/,'');if(p.trim().length>=2)t=p;t=t.replace(/\s*[-–|]?\s*(?:free\s+)?(?:mp3\s+)?download(?:\s+mp3)?\b.*$/i,'').replace(/\s*[-–|]?\s*mp3\s*$/i,'');return _ct(t)||String(s||'')};
+const NOI=['reaction','interview','dj mix','mixtape','slowed','reverb','sped up','karaoke','instrumental','cover','live at'];
+const _sc=score;
+score=function(c,t,asked){if(!isB())return _sc(c,t,asked);const rt=String(c.rt||c.title||'').toLowerCase(),ct=nrm(c.title),tt=nrm(coreTitle(t.title)),ca=nrm(c.artist),ta=nrm(primArt(t.artist));let s=0;
+if(c.tp||/ - topic$/i.test(c.artist||''))s+=40;if(ta&&(ca.includes(ta)||ct.includes(ta)))s+=25;if(tt&&ct.includes(tt))s+=25;if(/official (audio|video)/.test(rt))s+=15;
+const a=String(asked||'').toLowerCase(),mix=/\b(mix|live)\b/.test(a);if(c.d&&(c.d<60||c.d>600)&&!mix)s-=80;
+if(t.d&&c.d){const df=Math.abs(c.d-t.d);s+=df<=4?30:df<=10?10:-35}
+NOI.forEach(n=>{if((rt.includes(n)||ct.includes(n))&&!a.includes(n))s-=50});return s};
+window.__cleanTitle=s=>cleanTitle(s);window.__cleanArtist=s=>cleanArtist(s);
+window.__webTr=x=>{if(!x||!x.title)return null;const b={title:cleanTitle(x.title),artist:cleanArtist(x.artist||''),art:String(x.artworkUrl||'').replace(/'/g,'%27'),d:x.durationSec||0,src:'',dl:''};
+if(x.source=='youtube'){const v=String(x.id).replace('yt:','');return Object.assign(b,{id:'y'+v,yt:v,rt:x.title,tp:0})}
+if(x.source=='archive')return x.streamUrl?Object.assign(b,{id:x.id,src:x.streamUrl,dl:x.streamUrl,web:x.source}):null;
+if(x.source=='itunes')return Object.assign(b,{id:'it'+String(x.id).slice(3),pend:1,it:1});return null}}
 /* ---- account: boxes row ---- */
 {const _ac=acctV;acctV=function(){const h=_ac();return h.replace('<div class="statc">',`<div class="ggrid bxr">${bxs()}</div><div class="statc">`)+`<div class="acver">${verLine()}</div>`}}
 /* ---- lyrics full screen ---- */
