@@ -1,3 +1,4 @@
+<!-- upload check r95 20261220-1901 -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -945,7 +946,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r94',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r95',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
 [['search','Search finds everything','Music videos from official artist channels now show up in search, not only studio songs. Songs that failed once are no longer hidden for 14 days.'],['note','Podcasts','Open a show to Follow it, heart episodes, see New episodes, and browse Zambian podcasts. A New for you pop-up shows new episodes and new releases.']],
 [['play','Back button','The player has a back button at the top left. The player and menus open and close smoothly, and the mini player works from Settings.'],['note','Podcasts','Podcast shelves now load real shows (Science, Gaming, History, Comedy, Technology, True crime) and episodes play.'],['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
@@ -2488,6 +2489,9 @@ const okN=c=>overlap(nrm(coreTitle(t.title)),nrm(coreTitle(c.title||'')))>=.5&&(
 if(t.d&&!good.length){const q2=ct+' '+pa;if(q2.trim()&&q2!=t.artist+' '+t.title){const l2=await pass(q2);good=l2.filter(c=>okN(c)&&inWin(c,t));if(!loose.length)loose=l2.filter(okN).slice(0,6)}}
 if(t.d&&!good.length){good=await scBoth(t,asked)}
 if(t.d&&!good.length){try{good=await jsBoth(t,asked)}catch(e){}}
+if(!good.length&&!loose.length){/* last chance: take any YouTube result whose name contains the song name, even if the length or channel does not match */
+const tc=' '+nrm(coreTitle(t.title))+' ';let any=[];try{any=await pass(t.artist+' '+t.title)}catch(e){}if(!any.length)try{any=await pass(t.title)}catch(e){}
+if(tc.trim())loose=any.filter(c=>(' '+nrm((c.title||'')+' '+(c.rt||''))+' ').includes(tc)).slice(0,3);if(!loose.length)loose=any.slice(0,2)}
 return good.concat(loose.filter(c=>!good.includes(c))).slice(0,8)}
 async function moreCands(t){const asked=(t.title+' '+t.artist+' '+(t.q||'')).toLowerCase(),out=[];
 try{const l=await yt('search='+enc(coreTitle(t.title)+' '+primArt(t.artist))+'&raw=1');(l||[]).filter(c=>c&&c.yt&&inWin(c,t)&&overlap(nrm(coreTitle(t.title)),nrm(coreTitle(c.title||'')))>=.5&&(!nrm(primArt(t.artist))||nrm((c.artist||'')+' '+(c.title||'')).includes(nrm(primArt(t.artist))))).map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).slice(0,3).forEach(x=>out.push(x.c))}catch(e){}
@@ -2590,7 +2594,7 @@ const subTxt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M subscribers':n>=
 async function ytmArtist(name){if(!hasNat('ytmFind'))return null;const ql=nrm(name);
 const rs=await Promise.allSettled([raceT(natCall('ytmFind',name+'\nartists'),12000),raceT(natCall('ytmFind',name+'\nalbums'),12000)]);
 const out={};
-if(rs[0].status=='fulfilled'){try{const l=JSON.parse(rs[0].value);const c=l.find(x=>nrm(x.n)==ql)||l.find(x=>nrm(x.n).startsWith(ql)&&ql.length>3);if(c)out.ytm={name:c.n,pic:String(c.i||'').replace(/'/g,'%27'),s:c.s||0}}catch(e){}}
+if(rs[0].status=='fulfilled'){try{const l=JSON.parse(rs[0].value);const sq=z=>nrm(z).replace(/ /g,''),c=l.find(x=>nrm(x.n)==ql)||l.find(x=>nrm(x.n).startsWith(ql)&&ql.length>3)||l.find(x=>sq(x.n)==sq(name))||l.find(x=>ql.length>3&&nrm(x.n).length>3&&(nrm(x.n).includes(ql)||ql.includes(nrm(x.n))));if(c)out.ytm={name:c.n,pic:String(c.i||'').replace(/'/g,'%27'),s:c.s||0}}catch(e){}}
 if(rs[1].status=='fulfilled'){try{const l=JSON.parse(rs[1].value),sk={};out.albs=l.filter(x=>{const b=nrm(x.by);return b&&(b.includes(ql)||ql.includes(b))&&(x.c||0)>0}).map(x=>{const p=String(x.by||'').split(/\s*[•·]\s*/),ty=/^(album|single|ep)$/i.test(p[0])?p[0]:'Album',yr=(String(x.by).match(/\b(19|20)\d{2}\b/)||[''])[0],m=String(x.u).match(/list=([\w-]+)/);return{id:'yp'+(m?m[1]:x.u),title:x.n,cover:String(x.i||'').replace(/'/g,'%27'),year:yr,type:/^ep$/i.test(ty)?'EP':/^single$/i.test(ty)?'Single':'Album',artist:name,src:'yt',url:x.u}}).filter(x=>{const k=nrm(x.title)+x.type;if(sk[k])return 0;sk[k]=1;return 1}).slice(0,30)}catch(e){}}
 return out}
 {const _ar=arLoad;arLoad=async function(name){const p=ytmArtist(name).catch(()=>null);await _ar(name);const a=AR[name];if(!a||a.dz)return;
@@ -2606,6 +2610,9 @@ const trow=(t,k,i,num)=>{const c=queue[idx]&&queue[idx].id==t.id;return `<div cl
 const albCard=a=>`<div class="card" data-act="album" data-aid="${a.id}" data-a="${esc(a.artist)}"><div class="art" style="background-image:url('${hq(a.cover,400).replace(/'/g,'%27')}')"></div><b>${esc(a.title)}</b><span>${esc(a.year||'')}${a.year?' · ':''}${esc(a.type)}</span></div>`;
 const relH=l=>(l||[]).map(x=>`<div class="fa" data-act="artist" data-a="${esc(x.name)}">${x.pic?`<div class="fav2" style="background-image:url('${hq(x.pic,200).replace(/'/g,'%27')}');background-size:cover;background-position:center"></div>`:`<div class="fav2" style="background:${spic(x.name)} center/cover}"></div>`}<span>${esc(x.name)}</span></div>`).join('');
 const fanTxt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M fans':n>=1e3?Math.round(n/1e3)+'K fans':n?n+' fans':'';
+{const _ar2=arLoad;arLoad=async function(name){await _ar2(name);const a=AR[name];if(!a)return;
+try{const ys=await ytArtistSongs(name);if(ys&&ys.length){const top=a.top||[],add=ys.filter(t=>!top.some(o=>(o.yt&&t.yt&&o.yt==t.yt)||sameT(o,t)||dupT(o,t)));
+if(add.length){a.top=top.concat(add).slice(0,40);if(a.st=='dz'||a.st=='load')a.st='ok';if(view.n=='ar'&&view.id==name&&!view.al)draw()}}}catch(e){}}}
 arV=function(name){if(view.al)return alV(view.al,name);
 let a=AR[name];if(!a){a=AR[name]={st:'load'};arLoad(name)}
 const fo=S.fol.includes(name),top=a.top||[],d=a.dz,t0=top.find(x=>x.art),pic0=d?d.pic:((a.ytm&&a.ytm.pic)||(t0?t0.art:'')),pic=pic0?(is169(pic0)?yt169(pic0):pic0):'',loading=a.st=='load'||(a.st=='dz'&&!a.top);
