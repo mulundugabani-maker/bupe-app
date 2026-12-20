@@ -1,4 +1,3 @@
-<!-- upload check r94 20261220-1525 -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -648,7 +647,7 @@ $('#sheet').innerHTML=`<div class="sc"><div class="row">${artH(t)}<div class="me
 <button data-act="artist" data-a="${esc(t.artist)}">${I('user')}Go to artist</button>
 <button data-act="sharetrack">${I('share')}Share</button>
 ${!loc&&(t.dl||t.yt||t.pend||(!t.demo&&!t.local&&t.title))?`<button data-act="dl">${I('dl')}Save for offline</button>`:''}${loc?`<button data-act="rm">${I('x')}Remove from downloads</button>`:''}${up?`<button data-act="rmpl">${I('x')}Remove from this playlist</button>`:''}</div>`;$('#sheet').classList.add('open')}
-const closeSheet=()=>$('#sheet').classList.remove('open');
+const closeSheet=()=>{const s=$('#sheet');if(!s.classList.contains('open')||s.classList.contains('clz'))return;s.classList.add('clz');const t=window.__cst=(window.__cst||0)+1;setTimeout(()=>{if(window.__cst==t)s.classList.remove('open','clz')},300)};
 $('#sheet').onclick=e=>{if(e.target.id=='sheet')closeSheet()};
 async function act(a,d,b){const t=d.k?(lists[d.k]||[])[d.i]:null;
 switch(a){
@@ -674,7 +673,7 @@ case'toggle':return au.paused?(window.__up=0,au.play()):(window.__up=1,au.pause(
 case'next':return step(1);case'prev':return au.currentTime>3?au.currentTime=0:step(-1);
 case'shuf':shuffle=!shuffle;ui();return view.n=='pl'?draw():0;
 case'rep':repeat=(repeat+1)%3;au.loop=repeat==2;toast(['Repeat off','Repeat all','Repeat one'][repeat]);ui();natProg();return;
-case'close':closePane();return $('#full').classList.remove('open');
+case'close':closePane();return window.__fullClose?window.__fullClose():$('#full').classList.remove('open');
 case'likenow':if(queue[idx]){cur=queue[idx];return act('like',{})}return;
 case'like':{const i=S.liked.findIndex(x=>x.id==cur.id);i<0?S.liked.unshift(pick(cur)):S.liked.splice(i,1);keep();closeSheet();ui();if(view.n!='search')draw();return toast(i<0?'Added to Liked Songs':'Removed from Liked Songs')}
 case'addpl':{$('#sheet').innerHTML=`<div class="sc"><button data-act="newpl2">${I('plus')}New playlist</button>${S.pls.map(p=>`<button data-act="topl" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`;return}
@@ -791,7 +790,7 @@ try{if(view.n=='home')draw()}catch(e){}return ok}
 try{if(hasNat('ytmStatus')&&BupeNative.ytmStatus()){window.__yS='connecting';const c=ls.get('ytmc',null);if(c&&c.ytm){ytm=c.ytm;ytmSh=c.sh||[];ytmPl=c.pl||[];ytmSh.forEach((s,i)=>lists['yh'+i]=s.songs)}}}catch(e){}
 if(hasNat('ytmStatus')){try{if(BupeNative.ytmStatus())ytmBoot()}catch(e){}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-window.bupeBack=()=>{if(pane){closePane();return true}if($('#sheet').classList.contains('open')){closeSheet();return true}if($('#full').classList.contains('open')){$('#full').classList.remove('open');return true}if($('#splash'))return false;if(view.n!='home'){nav(hist.pop()||{n:'home'});return true}return false};
+window.bupeBack=()=>{if(pane){closePane();return true}if($('#sheet').classList.contains('open')){closeSheet();return true}if($('#full').classList.contains('open')){window.__fullClose?window.__fullClose():$('#full').classList.remove('open');return true}if($('#splash'))return false;if(view.n!='home'){nav(hist.pop()||{n:'home'});return true}return false};
 window.bupeCmd=c=>{if(c=='toggle')au.paused?(window.__up=0,au.play()):(window.__up=1,au.pause());else if(c=='next')step(1);else if(c=='prev')step(-1);else if(c=='pause')au.pause();else if(c=='rep'){repeat=(repeat+1)%3;au.loop=repeat==2;ui();natProg()}else if(c.indexOf('seek:')==0){au.currentTime=Math.max(0,+c.slice(5)/1000)}else if(c.indexOf('by:')==0){au.currentTime=Math.max(0,au.currentTime+(+c.slice(3))/1000)}};
 const natProg=()=>{try{const d=au.duration;if(window.BupeNative&&BupeNative.prog)BupeNative.prog(!au.paused,Math.round((au.currentTime||0)*1000),isFinite(d)?Math.round(d*1000):0,repeat)}catch(e){}};
 ['play','pause','seeked','loadedmetadata','durationchange'].forEach(e=>au.addEventListener(e,natProg));setInterval(()=>{if(!au.paused)natProg()},8000);
@@ -947,7 +946,9 @@ const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Frid
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
 const REL={id:'r94',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
-[['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
+[['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
+[['search','Search finds everything','Music videos from official artist channels now show up in search, not only studio songs. Songs that failed once are no longer hidden for 14 days.'],['note','Podcasts','Open a show to Follow it, heart episodes, see New episodes, and browse Zambian podcasts. A New for you pop-up shows new episodes and new releases.']],
+[['play','Back button','The player has a back button at the top left. The player and menus open and close smoothly, and the mini player works from Settings.'],['note','Podcasts','Podcast shelves now load real shows (Science, Gaming, History, Comedy, Technology, True crime) and episodes play.'],['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
 [['home','Exact NepTune colours','Charcoal dark mode, soft white light mode, neater glass and sizes on Home, mini player and dock.']],
 [['home','New dock','Home, Radio, Podcasts and Library, with a real liquid glass shine.'],['note','Smaller text','Settings and profile numbers are smaller, like NepTune.']],
 [['home','New Home','Big greeting, Speed dial, Your Daylist and Quick picks. The neon line and Today\u2019s Top Hits are gone.'],['shield','Light, Dark and colours','Light, Dark or System, Pure black, Material look (no glass), accent colours and palette styles.'],['user','Small profile menu','Tap your picture for Account, Settings and Listening history.'],['note','Settings','New search bar, Account and Listening history rows, Glass style page.']],
@@ -2167,7 +2168,7 @@ html.light .hbt{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.06)}html.light
 .rcrow{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}.rcrow::-webkit-scrollbar{display:none}
 .rcc{flex:none;width:150px}.rcc .art{width:150px!important;height:150px!important;border-radius:20px!important;display:block}
 .rcc b{display:block;font-size:14px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcc span{display:block;font-size:12.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rcrow.big .rcc{width:178px}.rcrow.big .rcc .art{width:178px!important;height:178px!important}
+.rcrow.pods .rcc{width:178px}.rcrow.pods .rcc .art{width:178px!important;height:178px!important}
 .rcc.sk{height:200px;border-radius:20px;background:rgba(255,255,255,.06)}
 /* playlists grid 2-col, artist circles */
 .ggrid{grid-template-columns:1fr 1fr!important}
@@ -2289,8 +2290,8 @@ html:not(.light) #sheet .sc.mv .mr svg{background:rgba(255,255,255,.1)}
 .pcr b{display:block;font-size:13.5px;font-weight:700;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pca.mxc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,var(--mc) 130%);mix-blend-mode:normal;opacity:.85}
 .pca.mxc em{position:absolute;left:10px;bottom:8px;z-index:2;font-style:normal;font-size:21px;font-weight:500;line-height:1.02;color:#fff;max-width:70%;text-shadow:0 1px 6px rgba(0,0,0,.35)}
-.rcrow.big .rcc{width:136px}.rcrow.big .rcc .art{width:136px!important;height:136px!important;border-radius:20px!important}
-.rcrow.big .rcc b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px}
+.rcrow.pods .rcc{width:136px}.rcrow.pods .rcc .art{width:136px!important;height:136px!important;border-radius:20px!important}
+.rcrow.pods .rcc b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px}
 html.light .pca{background:#e6e8ee}
 /* ===== r91 ===== */
 /* repeat-one 1 inside the arrows */
@@ -2366,6 +2367,43 @@ html.pbt-cap:not(#a):not(#b) #full:not(#z) #pp svg,html.pbt-cap:not(#a):not(#b) 
 html.insett #mini,html.insett #tabs{z-index:12!important}
 html.insett #sheet{background:#0b0c0e!important;-webkit-backdrop-filter:none;backdrop-filter:none}html.light.insett #sheet{background:#f6f7f9!important}
 html.insett #sheet .sc{padding-bottom:190px!important}
+/* ===== r92 ===== */
+.fback{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:7;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.27);background:rgba(16,17,20,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;padding:0}
+.fback svg{width:22px;height:22px;fill:currentColor}
+html.light #full .fback{background:rgba(255,255,255,.55);color:#111;border-color:rgba(255,255,255,.9)}
+#full.clz{animation:fout .34s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes fout{to{opacity:0;transform:translateY(6%) scale(.985)}}
+#sheet.clz{opacity:0;transition:opacity .28s ease}#sheet.clz .sc{transform:translateY(6%);transition:transform .28s ease}
+#sheet.open:not(.clz){animation:shin .3s ease}@keyframes shin{from{opacity:0}to{opacity:1}}
+#main.vin{animation:vin .46s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes vin{from{opacity:0;transform:translateY(16px) scale(.992)}to{opacity:1;transform:none}}
+/* mini + top pill: exactly the dock glass */
+html:not(.mat):not(.noglass):not(#a):not(#b) #mini,html:not(.mat):not(.noglass):not(#a):not(#b) .tb .tbg,html:not(.mat):not(.noglass):not(#a):not(#b) .tb2 .tbg{background:rgba(16,17,20,.58)!important;border:1.5px solid rgba(255,255,255,.27)!important;-webkit-backdrop-filter:blur(10px) saturate(1.35)!important;backdrop-filter:blur(10px) saturate(1.35)!important;box-shadow:0 8px 24px rgba(0,0,0,.32)!important}
+html.light:not(.mat):not(.noglass):not(#a):not(#b) #mini,html.light:not(.mat):not(.noglass):not(#a):not(#b) .tb .tbg,html.light:not(.mat):not(.noglass):not(#a):not(#b) .tb2 .tbg{background:rgba(255,255,255,.66)!important;border:1.5px solid rgba(255,255,255,.95)!important;box-shadow:0 8px 26px rgba(30,40,70,.14)!important}
+/* headings and links like Neptune */
+html:not(.light):not(#a):not(#b) #main :is(h1,h2,.sec h2){color:#fff!important}
+html:not(.light):not(#a):not(#b) #main :is(.see,.sec .see){color:#7AA7FF!important}
+html.light:not(#a):not(#b) #main :is(.see,.sec .see){color:#2563EB!important}
+/* light mode cleanup */
+html.light:not(#a):not(#b) :is(.ban,.sdi,.qk,.card,.mood){background:#fff!important;color:#111!important;border:1px solid rgba(20,30,60,.07)!important;box-shadow:0 2px 10px rgba(20,30,60,.06)!important}
+html.light:not(#a):not(#b) .ban :is(b,small,span,p){color:#111!important}
+html.light:not(#a):not(#b) .ban svg{stroke:#2563EB!important;color:#2563EB!important}
+html.light:not(#a):not(#b) :is(.mch span,.qp span,.pcch span){background:#fff!important;color:#111!important;border:1px solid rgba(20,30,60,.12)!important;box-shadow:none!important}
+html.light:not(#a):not(#b) :is(.pcb,.pcs2){background:#fff!important;color:#111!important;box-shadow:0 2px 10px rgba(20,30,60,.07)}
+html.light .pcs2 input{color:#111}
+html.light:not(#a):not(#b) #main .sec h2,html.light:not(#a):not(#b) #main h2{color:#111!important}
+html.light:not(#a):not(#b) :is(.rcc b,.pcd b,.pcr b){color:#111}
+html.light:not(#a):not(#b) :is(.rcc span,.pcd span){color:rgba(0,0,0,.55)!important}
+html.light:not(#a):not(#b) .row b{color:#111}
+
+/* r93 podcasts */
+.psh{display:flex;gap:14px;align-items:center;padding:6px 16px 10px}.psh .art{width:104px;height:104px;border-radius:14px;flex:none}.pst b{display:block;font-size:17px;line-height:1.25}.pst span{display:block;color:var(--m);font-size:13px;margin-top:3px}
+.psb{display:flex;gap:10px;padding:2px 16px 8px}.psb .btn{flex:1;margin:0}
+.nph{font-size:13px;font-weight:700;color:var(--m);padding:8px 0 4px}
+
+.psb .btn{border-radius:999px;font-weight:700;padding:13px 0}.psb .btn:not(.g){background:hsl(var(--ah) 80% 72%);color:#111}
+.psh .art{box-shadow:0 10px 28px rgba(0,0,0,.35)}.pst b{font-size:19px}
+.rcrow.pods .rcc .art{aspect-ratio:1/1}
 </style>
 <script>
 // ===== v14: updater, Auto engine (Deezer + YouTube), artist pages, art polish, story cards =====
@@ -2389,7 +2427,7 @@ const MPon=()=>mode()=='yt'&&ls.get('auto',true)!==false;
 /* YouTube search keeps duration and Topic flag, titles and channels are cleaned */
 ytGo=async function(p){const m=p.match(/tags=(\w+)/),q=(p.match(/search=([^&]*)/)||[])[1],qs=q?decodeURIComponent(q):(YQ[m&&m[1]]||YQ.all);
 if(hasNat('ytSearch'))try{const l=JSON.parse(await natCall('ytSearch',qs)).map(x=>normYT({id:'y'+x.v,yt:x.v,title:x.t,artist:x.a,art:String(x.i||'').replace(/'/g,'%27'),src:'',dl:'',d:x.d>0?x.d:0,tp:x.tp?1:0}));if(l.length)return l}catch(e){}
-const j=await pipe('/search?filter=music_songs&q='+enc(qs));const l=(j.items||[]).filter(x=>x.type!='channel'&&x.type!='playlist').map(x=>{const t=ytTrack(x);if(t){t.d=x.duration>0?x.duration:0;t.tp=/ - Topic$/i.test(x.uploaderName||'')?1:0}return t}).filter(Boolean).map(normYT);if(!l.length)throw 0;return l};
+const [js,jv]=await Promise.allSettled([pipe('/search?filter=music_songs&q='+enc(qs)),pipe('/search?filter=videos&q='+enc(qs))]);const seenV={};const l=[].concat(js.status=='fulfilled'?(js.value.items||[]):[],jv.status=='fulfilled'?(jv.value.items||[]):[]).filter(x=>x.type!='channel'&&x.type!='playlist').map(x=>{const t=ytTrack(x);if(t){t.d=x.duration>0?x.duration:0;t.tp=/ - Topic$/i.test(x.uploaderName||'')?1:0}return t}).filter(t=>t&&!seenV[t.id]&&(seenV[t.id]=1)).map(normYT);if(!l.length)throw 0;return l};
 {const _ys=ytmSong;ytmSong=function(r){const t=_ys(r);return t?normYT(t):t}}
 
 /* ---------- Deezer client (keyless, native bridge first, JSONP last) ---------- */
@@ -2450,9 +2488,6 @@ const okN=c=>overlap(nrm(coreTitle(t.title)),nrm(coreTitle(c.title||'')))>=.5&&(
 if(t.d&&!good.length){const q2=ct+' '+pa;if(q2.trim()&&q2!=t.artist+' '+t.title){const l2=await pass(q2);good=l2.filter(c=>okN(c)&&inWin(c,t));if(!loose.length)loose=l2.filter(okN).slice(0,6)}}
 if(t.d&&!good.length){good=await scBoth(t,asked)}
 if(t.d&&!good.length){try{good=await jsBoth(t,asked)}catch(e){}}
-if(!good.length&&!loose.length){/* last chance: take any YouTube result whose name contains the song name, even if the length or channel does not match */
-const tc=' '+nrm(coreTitle(t.title))+' ';let any=[];try{any=await pass(t.artist+' '+t.title)}catch(e){}if(!any.length)try{any=await pass(t.title)}catch(e){}
-if(tc.trim())loose=any.filter(c=>(' '+nrm((c.title||'')+' '+(c.rt||''))+' ').includes(tc)).slice(0,3);if(!loose.length)loose=any.slice(0,2)}
 return good.concat(loose.filter(c=>!good.includes(c))).slice(0,8)}
 async function moreCands(t){const asked=(t.title+' '+t.artist+' '+(t.q||'')).toLowerCase(),out=[];
 try{const l=await yt('search='+enc(coreTitle(t.title)+' '+primArt(t.artist))+'&raw=1');(l||[]).filter(c=>c&&c.yt&&inWin(c,t)&&overlap(nrm(coreTitle(t.title)),nrm(coreTitle(c.title||'')))>=.5&&(!nrm(primArt(t.artist))||nrm((c.artist||'')+' '+(c.title||'')).includes(nrm(primArt(t.artist))))).map(c=>({c,s:score(c,t,asked)})).sort((x,y)=>y.s-x.s).slice(0,3).forEach(x=>out.push(x.c))}catch(e){}
@@ -2555,7 +2590,7 @@ const subTxt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M subscribers':n>=
 async function ytmArtist(name){if(!hasNat('ytmFind'))return null;const ql=nrm(name);
 const rs=await Promise.allSettled([raceT(natCall('ytmFind',name+'\nartists'),12000),raceT(natCall('ytmFind',name+'\nalbums'),12000)]);
 const out={};
-if(rs[0].status=='fulfilled'){try{const l=JSON.parse(rs[0].value);const sq=z=>nrm(z).replace(/ /g,''),c=l.find(x=>nrm(x.n)==ql)||l.find(x=>nrm(x.n).startsWith(ql)&&ql.length>3)||l.find(x=>sq(x.n)==sq(name))||l.find(x=>ql.length>3&&nrm(x.n).length>3&&(nrm(x.n).includes(ql)||ql.includes(nrm(x.n))));if(c)out.ytm={name:c.n,pic:String(c.i||'').replace(/'/g,'%27'),s:c.s||0}}catch(e){}}
+if(rs[0].status=='fulfilled'){try{const l=JSON.parse(rs[0].value);const c=l.find(x=>nrm(x.n)==ql)||l.find(x=>nrm(x.n).startsWith(ql)&&ql.length>3);if(c)out.ytm={name:c.n,pic:String(c.i||'').replace(/'/g,'%27'),s:c.s||0}}catch(e){}}
 if(rs[1].status=='fulfilled'){try{const l=JSON.parse(rs[1].value),sk={};out.albs=l.filter(x=>{const b=nrm(x.by);return b&&(b.includes(ql)||ql.includes(b))&&(x.c||0)>0}).map(x=>{const p=String(x.by||'').split(/\s*[•·]\s*/),ty=/^(album|single|ep)$/i.test(p[0])?p[0]:'Album',yr=(String(x.by).match(/\b(19|20)\d{2}\b/)||[''])[0],m=String(x.u).match(/list=([\w-]+)/);return{id:'yp'+(m?m[1]:x.u),title:x.n,cover:String(x.i||'').replace(/'/g,'%27'),year:yr,type:/^ep$/i.test(ty)?'EP':/^single$/i.test(ty)?'Single':'Album',artist:name,src:'yt',url:x.u}}).filter(x=>{const k=nrm(x.title)+x.type;if(sk[k])return 0;sk[k]=1;return 1}).slice(0,30)}catch(e){}}
 return out}
 {const _ar=arLoad;arLoad=async function(name){const p=ytmArtist(name).catch(()=>null);await _ar(name);const a=AR[name];if(!a||a.dz)return;
@@ -2571,9 +2606,6 @@ const trow=(t,k,i,num)=>{const c=queue[idx]&&queue[idx].id==t.id;return `<div cl
 const albCard=a=>`<div class="card" data-act="album" data-aid="${a.id}" data-a="${esc(a.artist)}"><div class="art" style="background-image:url('${hq(a.cover,400).replace(/'/g,'%27')}')"></div><b>${esc(a.title)}</b><span>${esc(a.year||'')}${a.year?' · ':''}${esc(a.type)}</span></div>`;
 const relH=l=>(l||[]).map(x=>`<div class="fa" data-act="artist" data-a="${esc(x.name)}">${x.pic?`<div class="fav2" style="background-image:url('${hq(x.pic,200).replace(/'/g,'%27')}');background-size:cover;background-position:center"></div>`:`<div class="fav2" style="background:${spic(x.name)} center/cover}"></div>`}<span>${esc(x.name)}</span></div>`).join('');
 const fanTxt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M fans':n>=1e3?Math.round(n/1e3)+'K fans':n?n+' fans':'';
-{const _ar2=arLoad;arLoad=async function(name){await _ar2(name);const a=AR[name];if(!a)return;
-try{const ys=await ytArtistSongs(name);if(ys&&ys.length){const top=a.top||[],add=ys.filter(t=>!top.some(o=>(o.yt&&t.yt&&o.yt==t.yt)||sameT(o,t)||dupT(o,t)));
-if(add.length){a.top=top.concat(add).slice(0,40);if(a.st=='dz'||a.st=='load')a.st='ok';if(view.n=='ar'&&view.id==name&&!view.al)draw()}}}catch(e){}}}
 arV=function(name){if(view.al)return alV(view.al,name);
 let a=AR[name];if(!a){a=AR[name]={st:'load'};arLoad(name)}
 const fo=S.fol.includes(name),top=a.top||[],d=a.dz,t0=top.find(x=>x.art),pic0=d?d.pic:((a.ytm&&a.ytm.pic)||(t0?t0.art:'')),pic=pic0?(is169(pic0)?yt169(pic0):pic0):'',loading=a.st=='load'||(a.st=='dz'&&!a.top);
@@ -3168,6 +3200,7 @@ patchSettings=function(){setUI()};
 document.addEventListener('input',e=>{if(e.target&&e.target.id=='sset'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#sheet .stk ~ .sgc .sgr').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})}});
 /* ---- r74: AI filter, playable-only, new releases, auto lite ---- */
 window.__ai=t=>{const s=(t.title||'')+' | '+(t.artist||'');return /\bAI\b|\bA\.I\.(?!\w)/.test(s)||/suno|\budio\b|ai[\s-]?(generated|cover|music|song|voice|remix|version)|(generated|made|created)\s+(by|with|using)\s+ai|artificial intelligence|\brvc\b|voice\s?(model|clone)/i.test(s)};
+try{if(!ls.get('mpreset93',0)){ls.set('mpbad',{});ls.set('mpreset93',1)}}catch(e){}
 window.__ok=t=>{if(!t)return false;try{const b=ls.get('mpbad',{}),w=b[t.id];if(w&&Date.now()-w<20*60000)return false;if(AP().noai!==0&&window.__ai(t))return false}catch(e){}return true};
 {try{if(!ls.get('autolite2',0)){ls.set('autolite2',1);const m=navigator.deviceMemory;if(m&&m<=4){const A=AP();A.lite=1;ls.set('ap',A);applyAp();setTimeout(()=>toast('Lite mode is on for your phone. You can turn it off in Settings.'),6000)}}}catch(e){}}
 {let nw=null;const alb2=a=>({id:a.id,title:a.title,cover:a.cover_xl||a.cover_big||a.cover_medium||a.cover,year:(a.release_date||'').slice(0,4),type:a.record_type=='single'?'Single':'Album',artist:(a.artist&&a.artist.name)||''});
@@ -3324,10 +3357,19 @@ if(lists[k]==2||!(lists[k+'1']||[]).length)return '';
 const lab=m[0].split(' ');const cds=[['0',m[0]+' Supermix'],['1',m[0]+' Mix 1'],['2',m[0]+' Mix 2']].filter(x=>(lists[k+x[0]]||[]).length);
 return `<h3 class="pch3">${m[0]}</h3><div class="rcrow lib">${cds.map(x=>{const tr=lists[k+x[0]],ar=[...new Set(tr.map(t=>(t.artist||'').split(',')[0]).filter(Boolean))].slice(0,3).join(', ');const a=tr.slice(0,4);return `<div class="pcd mx" data-act="play" data-k="${k+x[0]}" data-i="0"><div class="pca mxc" style="--mc:${m[1]}"><div class="pcc4 n${a.length}">${a.map(t=>`<u style="${artS(t)}"></u>`).join('')}</div><em>${esc(x[1].replace(/ (Supermix|Mix \d)$/,''))}</em></div><b>${esc(x[1])}</b><span>${esc(ar)}</span></div>`}).join('')}</div>`}).join('');
 /* podcasts */
-const PT=['News','Comedy','True crime','Sports','Business','Education','Health','Technology'];
-window.__podV=()=>{const r=window.__pq&&lists.pc;
-return `<div class="tb pg"><div class="tbt">Podcasts</div><div class="tbg one"><div class="tbi tbav">${avH()}</div></div></div><div class="pcc2"><div class="pcb a" data-act="podq" data-q="podcast">${I('lib',24)}<b>Your podcasts</b><small>Shows you follow</small></div><div class="pcb b" data-act="podq" data-q="audiobook full">${I('note',24)}<b>Audiobooks</b><small>Classics, read aloud</small></div></div><div class="pcs2">${I('search',22)}<input id="pcq" placeholder="Search shows and episodes" autocomplete="off"></div><div class="pcch">${PT.map(x=>`<span data-act="podq" data-q="${x} podcast">${x}</span>`).join('')}</div>${window.__pq?`<div class="sec"><h2>${esc(window.__pql||'Results')}</h2></div>${r?(lists.pc.length?`<div class="rcrow big">${lists.pc.slice(0,20).map((t,i)=>`<div class="rcc" data-act="play" data-k="pc" data-i="${i}">${artH(t,'art')}<b>${esc(t.title)}</b><span>${esc(t.artist||'')}</span></div>`).join('')}</div>`:'<div class="empty">Nothing found.</div>'):'<div class="empty">Loading\u2026</div>'}`:`<div class="sec"><h2>Browse by topic</h2></div>${['Science','Gaming','History','Comedy'].map(x=>{const k='pcs_'+x,l=lists[k];if(!l&&!window['__pf'+x]){window['__pf'+x]=1;raceT(api('search='+encodeURIComponent(x+' podcast')),12000).then(a=>{lists[k]=a||[];if(view.n=='pod')draw()}).catch(()=>{lists[k]=[];if(view.n=='pod')draw()})}return `<h3 class="pch3">${x}</h3>${l&&l.length?`<div class="rcrow big">${l.slice(0,12).map((t,i)=>`<div class="rcc" data-act="play" data-k="${k}" data-i="${i}">${artH(t,'art')}<b>${esc(t.title)}</b><span>${esc(t.artist||'')}</span></div>`).join('')}</div>`:`<div class="empty pcl">${window['__pf'+x]&&l?'Nothing found.':'Loading\u2026'}</div>`}`}).join('')}`}`};
-document.addEventListener('keydown',e=>{if(e.target&&e.target.id=='pcq'&&e.key=='Enter'){const q=e.target.value.trim();if(q)act('podq',{q:q+' podcast',l:q})}});
+const PT=['Football','Christian','Audiobooks','News','Comedy','True crime','Business','Education','Health'];
+const PTERM={Football:'football podcast',Christian:'UK Christian podcast',Audiobooks:'audiobook',Top:'popular podcasts',Zambia:'Zambia',Africa:'African stories podcast','Christian UK':'UK Christian sermon podcast','Football UK':'premier league podcast'};
+const PHEAD={Zambia:'Zambian podcasts',Africa:'From Africa',Football:'Football podcasts','Football UK':'Premier League',Christian:'Christian podcasts','Christian UK':'UK Christian sermons',Audiobooks:'Audiobooks',Top:'Famous podcasts'};
+const PODS={};
+const podGet=async u=>{if(hasNat('httpGet')){try{return JSON.parse(await raceT(natCall('httpGet',u),10000))}catch(e){}}const r=await raceT(fetch(u),10000);return r.json()};
+const podFetch=(key,term,n)=>{if(PODS[key]!==undefined)return;PODS[key]=null;podGet('https://itunes.apple.com/search?media=podcast&entity=podcast&limit='+(n||12)+'&term='+encodeURIComponent(term)).then(j=>{PODS[key]=(j.results||[]).filter(x=>x.feedUrl).map(x=>({id:x.collectionId,n:x.collectionName,a:x.artistName,img:(x.artworkUrl600||x.artworkUrl100||'').replace(/\/\d+x\d+bb/,'/600x600bb'),f:x.feedUrl}))}).catch(()=>{PODS[key]=[]}).then(()=>{if(view.n=='pod')draw()})};
+const podCards=(l,k)=>`<div class="rcrow pods">${l.map((s,i)=>`<div class="rcc" data-act="pshow" data-k="${k}" data-i="${i}"><div class="art" style="background:#2a2d33 url('${esc(s.img)}') center/cover"></div><b>${esc(s.n)}</b><span>${esc(s.a)}</span></div>`).join('')}</div>`;
+const PTOP=['Zambia','Football','Top','Christian','Christian UK','Audiobooks','Football UK','Africa','News','Comedy','True crime','Science','History','Technology','Gaming'];
+window.__PODS=PODS;window.__podFetch=podFetch;window.__podCards=podCards;
+window.__podV=()=>{const q=window.__pq;
+const body=q?`<div class="sec"><h2>${esc(window.__pql||'Results')}</h2></div>${PODS['q:'+window.__pql]===null||PODS['q:'+window.__pql]===undefined?'<div class="empty pcl">Loading\u2026</div>':PODS['q:'+window.__pql].length?podCards(PODS['q:'+window.__pql],'q:'+window.__pql):'<div class="empty pcl">Nothing found. Check your connection and try again.</div>'}`:`<div class="sec"><h2>Browse by topic</h2></div>${PTOP.map((x,xi)=>{if(xi<2||PODS[PTOP[xi-1]]!==undefined)podFetch(x,PTERM[x]||x);const l=PODS[x];return `<h3 class="pch3">${PHEAD[x]||x}</h3>${l&&l.length?podCards(l,x):l?'<div class="empty pcl">Nothing found.</div>':'<div class="empty pcl">Loading\u2026</div>'}`}).join('')}`;
+return `<div class="tb pg"><div class="tbt">Podcasts</div><div class="tbg one"><div class="tbi tbav">${avH()}</div></div></div><div class="pcc2"><div class="pcb a" data-act="podq" data-q="popular podcasts" data-l="Your podcasts">${I('lib',24)}<b>Your podcasts</b><small>Shows you follow</small></div><div class="pcb b" data-act="podq" data-q="audiobook" data-l="Audiobooks">${I('note',24)}<b>Audiobooks</b><small>Famous books, read aloud</small></div></div><div class="pcs2">${I('search',22)}<input id="pcq" placeholder="Search shows and episodes" autocomplete="off"></div><div class="pcch">${PT.map(x=>`<span data-act="podq" data-q="${PTERM[x]||x}" data-l="${x=='Christian'?'Christian podcasts':x=='Football'?'Football podcasts':x}">${x}</span>`).join('')}</div>${body}`};
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id=='pcq'&&e.key=='Enter'){const q=e.target.value.trim();if(q)act('podq',{q:q,l:q})}});
 }
 {const _a=act;act=function(a,d,b){switch(a){
 case'rmix':{const sh=x=>{x=x.slice();for(let i=x.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
@@ -3335,48 +3377,16 @@ if(d.id=='dis')return act('moodplay',{q:(window.ARP&&ARP()[0]?ARP()[0].n+' mix':
 const m={sup:()=>sh([...(S.liked||[]),...(S.recent||[])]),rep:()=>S.recent||[],arc:()=>lib||[],lik:()=>sh(S.liked||[])}[d.id],l=m?m():[];
 if(!l.length){const fb={sup:'popular songs mix',rep:'top hits',lik:'popular songs mix'}[d.id];if(fb)return act('moodplay',{q:fb});toast('No downloads yet.');return}lists.rm=l;playCtx='';return play(l,0)}
 case'chip':{const r=_a.apply(this,arguments);setTimeout(()=>{const g=document.getElementById('seg2'),o=g&&g.querySelector('.on');if(o)g.scrollLeft=o.offsetLeft-12},20);return r}
-case'podq':{window.__pq=1;window.__pql=d.l||String(d.q||'').replace(/ podcast$/,'')||'Results';lists.pc=null;draw();return raceT(api('search='+encodeURIComponent(d.q||'podcast')),12000).then(l=>{lists.pc=l||[];if(view.n=='pod')draw()}).catch(()=>{lists.pc=[];if(view.n=='pod')draw()})}
-case'tab':if(d&&d.id=='pod'){window.__pq=0}break}
+case'podq':{window.__pq=1;window.__psh=null;const l=d.l||String(d.q||'')||'Results';window.__pql=l;if(l=='Your podcasts'){window.__PODS['q:'+l]=ls.get('pfol',[]);draw();return}if(window.__PODS['q:'+l]===undefined)window.__podFetch('q:'+l,d.q||l,20);draw();return}
+case'pshow':return window.__pshow(d.k,+d.i);
+case'tab':if(d&&d.id=='pod'){window.__pq=0;window.__psh=null}break
+case'pback':window.__psh=null;draw();return
+case'pfol':return window.__pfol();
+case'pfav':return window.__pfav(d.id);
+case'pplay':return window.__pplay();
+case'npl':{closeSheet();const l=window.__newEp||[];lists.pn=l;playCtx='';return play(l,+d.i)}
+case'nalb':{closeSheet();return act('moodplay',{q:d.q})}}
 return _a.apply(this,arguments)}}
-/* ---- r94: podcasts = real shows (Apple) + YouTube videos, Zambia row, show pages, follow ---- */
-{
-const E=encodeURIComponent,PSH={},PC={},EP={};let pcQ=Promise.resolve();
-const PTOP=[['Zambia',['Zambia podcast','Zambian podcast','Lusaka talk show']],['News',['news podcast']],['Comedy',['comedy podcast']],['Science',['science podcast']],['Gaming',['gaming podcast']],['Technology',['technology podcast']],['Business',['business podcast']],['Health',['health podcast']]];
-const CH=['Zambia','News','Comedy','True crime','Sports','Business','Education','Health','Technology'];
-const itn=async q=>{const r=await raceT(fetch('https://itunes.apple.com/search?media=podcast&limit=10&term='+E(q)),9000),j=await r.json();return(j.results||[]).filter(x=>x.collectionId&&x.collectionName).map(x=>{const o={id:String(x.collectionId),name:x.collectionName,pub:x.artistName||'',art:String(x.artworkUrl600||x.artworkUrl100||'').replace(/'/g,'%27')};PSH[o.id]=o;return o})};
-const ytv=async q=>{let l=[];if(hasNat('ytVideos')){try{l=JSON.parse(await raceT(natCall('ytVideos',q),15000)).map(x=>({v:x.v,t:x.t,a:x.a,i:x.i,d:x.d}))}catch(e){}}
-if(!l.length){try{const j=await pipe('/search?filter=videos&q='+E(q));l=(j.items||[]).filter(x=>x.type=='stream'&&vid(x.url)&&(x.duration<0||x.duration>=180)).map(x=>({v:vid(x.url),t:x.title,a:x.uploaderName,i:x.thumbnail,d:x.duration}))}catch(e){}}
-return l.map(x=>({id:'y'+x.v,yt:x.v,title:x.t,artist:String(x.a||'').replace(/ - Topic$/,''),art:String(x.i||'').replace(/'/g,'%27'),src:'',dl:'',d:x.d>0?x.d:0}))};
-const pcGet=async qs=>{const rs=await Promise.allSettled([...qs.map(itn),...qs.map(ytv)]),n=qs.length,sh=[],vd=[],seen={};
-rs.slice(0,n).forEach(r=>{if(r.status=='fulfilled')r.value.forEach(x=>{if(!seen[x.id]){seen[x.id]=1;sh.push(x)}})});
-rs.slice(n).forEach(r=>{if(r.status=='fulfilled')r.value.forEach(x=>{if(!seen[x.id]){seen[x.id]=1;vd.push(x)}})});
-return{sh:sh.slice(0,10),vd:vd.slice(0,12)}};
-const pcLoad=(k,qs)=>{if(PC[k])return;PC[k]={st:0};pcQ=pcQ.then(()=>pcGet(qs)).then(r=>{PC[k]={st:1,sh:r.sh,vd:r.vd};lists['pc_'+k]=r.vd}).catch(()=>{PC[k]={st:2}}).then(()=>{if(view.n=='pod')draw()})};
-const epLoad=async id=>{if(EP[id])return;EP[id]={st:0};const o=PSH[id]||{};let l=[];
-try{const r=await raceT(fetch('https://itunes.apple.com/lookup?id='+id+'&entity=podcastEpisode&limit=60'),12000),j=await r.json();l=(j.results||[]).filter(x=>x.episodeUrl&&x.trackName).map(x=>({id:'pe'+x.trackId,title:x.trackName,artist:o.name||x.collectionName||'',art:String(x.artworkUrl600||o.art||'').replace(/'/g,'%27'),src:x.episodeUrl,dl:x.episodeUrl,d:Math.round((x.trackTimeMillis||0)/1000)}))}catch(e){}
-if(!l.length){try{l=(await ytv((o.name||'')+' podcast')).slice(0,15)}catch(e){}}
-EP[id]={st:l.length?1:2};lists['pe'+id]=l;if(view.n=='pod')draw()};
-const shCard=x=>`<div class="rcc" data-act="pshow" data-sid="${x.id}">${artH({art:x.art},'art')}<b>${esc(x.name)}</b><span>${esc(x.pub)}</span></div>`;
-const vdCard=(t,k,i)=>`<div class="rcc" data-act="play" data-k="${k}" data-i="${i}">${artH(t,'art')}<b>${esc(t.title)}</b><span>${esc(t.artist||'')}</span></div>`;
-const rowH=k=>{const e=PC[k];if(!e||e.st==0)return'<div class="empty pcl">Loading\u2026</div>';if(e.st==2||!(e.sh.length+e.vd.length))return'<div class="empty pcl">Nothing found.</div>';return`<div class="rcrow big">${e.sh.map(shCard).join('')}${e.vd.map((t,i)=>vdCard(t,'pc_'+k,i)).join('')}</div>`};
-const showV=id=>{const o=PSH[id]||{name:'Podcast',pub:'',art:''};epLoad(id);const e=EP[id]||{st:0},l=lists['pe'+id]||[],fol=(ls.get('pfol',[])||[]).some(x=>x.id==id);
-return`<div class="tb pg"><div class="tbt">Podcast</div><div class="tbg one"><div class="tbi tbav">${avH()}</div></div></div><div class="arb" style="margin:6px 0 12px"><div class="pill" data-act="pback">${I('back')}Back</div><div class="pill" data-act="pfol" data-sid="${esc(id)}">${I(fol?'heart':'heartO')}${fol?'Following':'Follow'}</div></div><div class="rcc" style="width:auto;display:flex;gap:14px;align-items:center;margin:4px 0 12px">${artH({art:o.art},'art')}<div><b style="font-size:19px;white-space:normal">${esc(o.name)}</b><br><span>${esc(o.pub)}</span></div></div><div class="sec"><h2>Episodes</h2></div>${e.st==0?'<div class="empty">Loading\u2026</div>':l.length?l.map((t,i)=>trow(t,'pe'+id,i)).join(''):'<div class="empty">No episodes found for this show.</div>'}`};
-window.__podV=()=>{if(window.__ps)return showV(window.__ps);
-const head=`<div class="tb pg"><div class="tbt">Podcasts</div><div class="tbg one"><div class="tbi tbav">${avH()}</div></div></div><div class="pcc2"><div class="pcb a" data-act="pmine">${I('lib',24)}<b>Your podcasts</b><small>Shows you follow</small></div><div class="pcb b" data-act="podq" data-q="audiobook full" data-l="Audiobooks">${I('note',24)}<b>Audiobooks</b><small>Classics, read aloud</small></div></div><div class="pcs2">${I('search',22)}<input id="pcq" placeholder="Search shows and episodes" autocomplete="off"></div><div class="pcch">${CH.map(x=>`<span data-act="podq" data-q="${x} podcast" data-l="${x}">${x}</span>`).join('')}</div>`;
-let body;
-if(window.__pq==='mine'){const f=ls.get('pfol',[])||[];f.forEach(x=>PSH[x.id]=x);body=`<div class="sec"><h2>Your podcasts</h2></div>`+(f.length?`<div class="rcrow big">${f.map(shCard).join('')}</div>`:'<div class="empty">Open a show and tap Follow. It will appear here.</div>')}
-else if(window.__pq){body=`<div class="sec"><h2>${esc(window.__pql||'Results')}</h2></div>`+rowH(window.__pk)}
-else body=`<div class="sec"><h2>Browse by topic</h2></div>`+PTOP.map((x,i)=>{const k='t:'+x[0],pv=i?PC['t:'+PTOP[i-1][0]]:1;if(!PC[k]&&(i<2||(pv&&pv.st)))pcLoad(k,x[1]);return`<h3 class="pch3">${x[0]=='Zambia'?'Zambia (local)':x[0]}</h3>`+rowH(k)}).join('');
-return head+body};
-{const _a2=act;act=function(a,d,b){switch(a){
-case'podq':{window.__pq=1;window.__ps=null;window.__pql=d.l||String(d.q||'').replace(/ podcast$/,'')||'Results';const q=d.q||'podcast';window.__pk='q:'+q;if(!PC[window.__pk])pcLoad(window.__pk,[q]);return draw()}
-case'pmine':{window.__pq='mine';window.__ps=null;return draw()}
-case'pshow':{window.__ps=d.sid;draw();try{document.scrollingElement.scrollTop=0}catch(e){}return}
-case'pback':{window.__ps=null;return draw()}
-case'pfol':{const o=PSH[d.sid];if(!o)return;const f=ls.get('pfol',[])||[],i=f.findIndex(x=>x.id==o.id);if(i>=0)f.splice(i,1);else f.unshift(o);ls.set('pfol',f.slice(0,60));toast(i>=0?'Removed from Your podcasts':'Following');return draw()}
-case'tab':if(d&&d.id=='pod'){window.__ps=null}break}
-return _a2.apply(this,arguments)}}
-}
 /* mini: progress ring around the play button */
 {const w=()=>{const mp=document.getElementById('mp'),r=document.querySelector('#mini .mring');if(!mp||!r||mp.parentNode.classList.contains('mpw'))return;const d=document.createElement('div');d.className='mpw';mp.parentNode.insertBefore(d,mp);d.appendChild(mp);d.appendChild(r)};w();setTimeout(w,600)}
 /* streak recorder */
@@ -3394,6 +3404,64 @@ if(t.id!=tid){tid=t.id;ln=null;li=-2;mode=1;e.hidden=false;show('Setting up the 
 if(mode==2&&ln){e.hidden=false;const c=au.currentTime+.25;let i=-1;for(let k=0;k<ln.length;k++){if(ln[k].s<=c)i=k;else break}if(i!=li){li=i;show(i<0?'\u266a':(ln[i].t||'\u266a'),0)}}}catch(x){}},300);}
 {const _dr=draw;let lastN='';draw=function(){const r=_dr.apply(this,arguments);try{const n=(view&&view.n)+'|'+(view&&view.id||'');if(n!=lastN){lastN=n;const m=document.getElementById('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin')}}}catch(e){}return r}}
 {const sh=document.getElementById('sheet');if(sh&&window.MutationObserver){let was=0;new MutationObserver(()=>{const on=sh.classList.contains('open')&&!!sh.querySelector('.sgl,.stk,.pset,.gso,.swr,.sgr');const h=document.documentElement.classList;h.toggle('insett',on);if(on&&!was){was=1;h.add('dkc')}else if(!on&&was){was=0;h.remove('dkc')}}).observe(sh,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})}}
+/* ---- r92: smooth close, back button, settings clicks ---- */
+window.__fullClose=()=>{const f=document.getElementById('full');if(!f||!f.classList.contains('open'))return;f.classList.add('clz');setTimeout(()=>{f.classList.remove('open','clz')},340)};
+{const sh=document.getElementById('sheet');if(sh&&window.MutationObserver)new MutationObserver(()=>{if(sh.classList.contains('clz')){window.__cst=(window.__cst||0)+1;const t=window.__cst;sh.classList.remove('clz');if(!sh.classList.contains('open'))return;/* content replaced while closing: keep open */}}).observe(sh,{childList:true})}
+{const f=document.getElementById('full');if(f&&!document.getElementById('fback')){const b=document.createElement('button');b.id='fback';b.className='fback';b.dataset.act='close';b.setAttribute('aria-label','Back');b.innerHTML=I('back',22);f.appendChild(b)}}
+{const mn=document.getElementById('mini');if(mn)mn.addEventListener('click',e=>{if(!e.target.closest('button'))closeSheet()},true)}
+{const _a=act;act=function(a,d,b){if(a=='tab'||a=='hist'||a=='pmenu'){try{if(document.documentElement.classList.contains('insett')){closeSheet()}}catch(e){}}return _a.apply(this,arguments)}}
+
+/* r93 podcasts: show page, follow, favourite episodes, new episodes, New for you */
+{const PODS=window.__PODS,podCards=window.__podCards,FOL=()=>ls.get('pfol',[]),RSS={};
+const hs=u=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;return Math.abs(h).toString(36)};
+const feed=async sh=>{if(RSS[sh.id])return RSS[sh.id];const x=await raceT(getText(sh.f),12000);const d=new DOMParser().parseFromString(x,'text/xml');const it=[...d.querySelectorAll('item')].slice(0,40);const tr=it.map(e=>{const en=e.querySelector('enclosure');const u=en&&en.getAttribute('url');if(!u)return null;const t=e.querySelector('title'),pd=e.querySelector('pubDate');return{id:'pe'+sh.id+'_'+hs(u),title:t?t.textContent.trim():sh.n,artist:sh.n,art:sh.img,src:u,pod:1,pd:pd?Date.parse(pd.textContent)||0:0}}).filter(Boolean);if(tr.length)RSS[sh.id]=tr;return tr};
+const fmtD=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'Today':d==1?'Yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const lk=t=>S.liked.some(x=>x.id==t.id);
+const eprow=(t,k,i)=>`<div class="row${queue[idx]&&queue[idx].id==t.id?' cur':''}" data-act="play" data-k="${k}" data-i="${i}">${artH(t)}<div class="meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.pd?' \u00b7 '+fmtD(t.pd):''}</span></div><button class="ic" data-act="pfav" data-id="${esc(t.id)}">${I(lk(t)?'heart':'heartO')}</button></div>`;
+window.__pshow=(k,i)=>{const sh=(PODS[k]||[])[i];if(!sh)return;window.__psh={sh,eps:RSS[sh.id]||null};draw();if(!window.__psh.eps)feed(sh).then(e=>{if(window.__psh&&window.__psh.sh.id==sh.id){window.__psh.eps=e;if(!e.length)toast('No episodes found');if(view.n=='pod')draw()}}).catch(()=>{if(window.__psh&&window.__psh.sh.id==sh.id){window.__psh.eps=[];toast('Could not open this show');if(view.n=='pod')draw()}})};
+window.__pfol=()=>{const h=window.__psh;if(!h)return;const l=FOL(),n=l.findIndex(x=>String(x.id)==String(h.sh.id));if(n<0)l.unshift(h.sh);else l.splice(n,1);ls.set('pfol',l);toast(n<0?'Following '+h.sh.n:'Unfollowed');draw()};
+window.__pfav=id=>{const h=window.__psh,l=[].concat((h&&h.eps)||[],window.__newEp||[],lists.pf||[]),t=l.find(x=>x.id==id)||(S.liked.find(x=>x.id==id));if(!t)return;const n=S.liked.findIndex(x=>x.id==id);n<0?S.liked.unshift(pick(t)):S.liked.splice(n,1);keep();toast(n<0?'Added to favourite episodes':'Removed from favourites');draw()};
+window.__pplay=()=>{const h=window.__psh;if(h&&h.eps&&h.eps.length){lists.pe=h.eps;playCtx='';play(h.eps,0)}};
+const _pv=window.__podV;
+window.__podV=()=>{const h=window.__psh;
+if(h){const sh=h.sh,f=FOL().some(x=>String(x.id)==String(sh.id));lists.pe=h.eps||[];
+return `<div class="tb pg"><button class="ic circ" data-act="pback" style="flex:none">${I('back',22)}</button><div class="tbt">Podcast</div><div class="tbg one"><div class="tbi tbav">${avH()}</div></div></div><div class="psh"><div class="art" style="background:#2a2d33 url('${esc(sh.img)}') center/cover"></div><div class="pst"><b>${esc(sh.n)}</b><span>${esc(sh.a)}</span></div></div><div class="psb"><button class="btn${f?' g':''}" data-act="pfol">${f?'Following':'Follow'}</button><button class="btn g" data-act="pplay">Play latest</button></div><div class="sec"><h2>Episodes</h2></div>${h.eps===null?'<div class="empty pcl">Loading\u2026</div>':h.eps.length?h.eps.map((t,i)=>eprow(t,'pe',i)).join(''):'<div class="empty pcl">No episodes found.</div>'}`}
+let o=_pv();
+if(!window.__pq){const fl=FOL(),ne=window.__newEp||[],fv=S.liked.filter(t=>/^pe/.test(t.id));PODS.fol=fl;lists.pn=ne;lists.pf=fv;
+let ex='';
+if(fl.length)ex+=`<div class="sec"><h2>Following</h2></div>${podCards(fl,'fol')}`;
+if(ne.length)ex+=`<div class="sec"><h2>New episodes</h2></div>${ne.slice(0,6).map((t,i)=>eprow(t,'pn',i)).join('')}`;
+if(fv.length)ex+=`<div class="sec"><h2>Favourite episodes</h2></div>${fv.map((t,i)=>eprow(t,'pf',i)).join('')}`;
+o=o.replace('<div class="sec"><h2>Browse by topic</h2></div>',ex+'<div class="sec"><h2>Browse by topic</h2></div>');
+if(!window.__newEpT){window.__newEpT=1;window.__newEps().then(()=>{if(view.n=='pod'&&!window.__pq&&!window.__psh)draw()})}}
+else if(window.__pql=='Your podcasts'&&!(PODS['q:Your podcasts']||[]).length)o=o.replace('Nothing found. Check your connection and try again.','You are not following any shows yet. Open a show and tap Follow.');
+return o};
+/* latest episodes of followed shows */
+window.__newEps=async()=>{const fl=FOL().slice(0,8),seen=ls.get('pseen',{}),out=[];await Promise.all(fl.map(async sh=>{try{const e=await feed(sh);e.slice(0,3).forEach(t=>{if(t.pd&&Date.now()-t.pd<21*864e5)out.push(t)})}catch(e){}}));out.sort((a,b)=>b.pd-a.pd);window.__newEp=out;return out};
+/* "New for you" pop-up: new episodes of followed shows and new albums */
+window.__newPop=async()=>{try{if(Date.now()-ls.get('nrt',0)<12*36e5)return;if(document.getElementById('onb')||$('#sheet').classList.contains('open')||$('#full').classList.contains('open'))return;
+const [ep,al]=await Promise.allSettled([window.__newEps(),raceT(dz('/editorial/0/releases?limit=10',3600000),6000)]);
+const seen=ls.get('pseen',{});const E=(ep.status=='fulfilled'?ep.value:[]).filter(t=>!seen[t.id]).slice(0,4);const A=(al.status=='fulfilled'&&al.value.data||[]).slice(0,8);
+if(!E.length&&!A.length)return;
+if(document.getElementById('onb')||$('#sheet').classList.contains('open')||$('#full').classList.contains('open'))return;
+ls.set('nrt',Date.now());E.forEach(t=>seen[t.id]=1);ls.set('pseen',seen);window.__newEp=E;lists.pn=E;
+$('#sheet').innerHTML=`<div class="sc"><div style="font-weight:800;font-size:17px;padding:4px 0 8px">New for you</div>${E.length?`<div class="nph">New episodes</div>${E.map((t,i)=>eprow(t,'pn',i).replace('data-act="play" data-k="pn"','data-act="npl"')).join('')}`:''}${A.length?`<div class="nph">New releases</div><div class="rcrow pods">${A.map(x=>`<div class="rcc" data-act="nalb" data-q="${esc((x.artist&&x.artist.name||'')+' '+x.title)}"><div class="art" style="background:#2a2d33 url('${esc(x.cover_medium||x.cover||'')}') center/cover"></div><b>${esc(x.title)}</b><span>${esc(x.artist&&x.artist.name||'')}</span></div>`).join('')}</div>`:''}</div>`;$('#sheet').classList.add('open')}catch(e){}};
+setTimeout(()=>window.__newPop(),9000);
+}
+
+
+/* r94 live sets shelves on Radio */
+{const LIVE=[['Amapiano live sets','amapiano live set dj'],['Live performances','amapiano live performance'],['Zambian live shows','Zambian live concert']],LV={};
+const lvLoad=(i)=>{const k='lv'+i;if(LV[k]!==undefined)return;LV[k]=null;raceT(yt('search='+encodeURIComponent(LIVE[i][1])+'&raw=1'),14000).then(l=>{l=(l||[]).filter(t=>t&&t.yt&&window.__ok(t));const f=l.filter(t=>/live|set|session|concert|performance|festival|boiler/i.test(t.rt||t.title||''));lists[k]=(f.length>=4?f:l).slice(0,14);LV[k]=1}).catch(()=>{LV[k]=0}).then(()=>{if(view.n=='radio')draw()})};
+const _rv=window.__radioV;
+window.__radioV=()=>{let o=_rv();const h=LIVE.map((x,i)=>{const k='lv'+i;if(i==0||LV['lv'+(i-1)]!==undefined)lvLoad(i);const l=lists[k];return `<h3 class="pch3">${x[0]}</h3>${l&&l.length?`<div class="rcrow pods">${l.map((t,j)=>`<div class="rcc" data-act="play" data-k="${k}" data-i="${j}"><div class="art" style="background:#2a2d33 url('${esc(t.art||'')}') center/cover"></div><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>`).join('')}</div>`:LV[k]===0||(l&&!l.length)?'<div class="empty pcl">Nothing found.</div>':'<div class="empty pcl">Loading\u2026</div>'}`}).join('');return o.indexOf('<h3 class="pch3">Sad Songs')>0?o.replace('<h3 class="pch3">Sad Songs',h+'<h3 class="pch3">Sad Songs'):o+h};
+}
+/* r94 artist page: live and videos */
+{const LA={};const _arv=arV;
+arV=function(n){let h=_arv(n);if(view.al)return h;const a=AR[n];if(!a||a.st=='load')return h;const k='lva:'+n;
+if(LA[k]===undefined){LA[k]=null;const ql=nrm(n);raceT(yt('search='+encodeURIComponent(n+' live performance')+'&raw=1'),14000).then(l=>{lists[k]=(l||[]).filter(t=>t&&t.yt&&window.__ok(t)&&(nrm(t.artist).includes(ql)||nrm(t.rt||t.title).includes(ql))).slice(0,12);LA[k]=1}).catch(()=>{LA[k]=0}).then(()=>{if(view.n=='ar'&&view.id==n&&!view.al)draw()})}
+const l=lists[k];if(l&&l.length)h+=`<div class="sec"><h2>Live and videos</h2></div><div class="rcrow pods">${l.map((t,j)=>`<div class="rcc" data-act="play" data-k="${k}" data-i="${j}"><div class="art" style="background:#2a2d33 url('${esc(t.art||'')}') center/cover"></div><b>${esc(t.title)}</b><span>${t.d?fmt(t.d):esc(t.artist)}</span></div>`).join('')}</div>`;return h}}
+
 /* ---- account: boxes row ---- */
 {const _ac=acctV;acctV=function(){const h=_ac();return h.replace('<div class="statc">',`<div class="ggrid bxr">${bxs()}</div><div class="statc">`)+`<div class="acver">${verLine()}</div>`}}
 /* ---- lyrics full screen ---- */
