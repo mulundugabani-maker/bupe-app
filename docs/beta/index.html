@@ -2390,7 +2390,7 @@ html:not(.light):not(#a):not(#b) #main :is(h1,h2,.sec h2){color:#fff!important}
 html:not(.light):not(#a):not(#b) #main :is(.see,.sec .see){color:#7AA7FF!important}
 html.light:not(#a):not(#b) #main :is(.see,.sec .see){color:#2563EB!important}
 /* light mode cleanup */
-html.light:not(#a):not(#b) :is(.ban,.sdi,.qk,.card,.mood){background:#fff!important;color:#111!important;border:1px solid rgba(20,30,60,.07)!important;box-shadow:0 2px 10px rgba(20,30,60,.06)!important}
+html.light:not(#a):not(#b) :is(.ban,.qk,.card){background:#fff!important;color:#111!important;border:1px solid rgba(20,30,60,.07)!important;box-shadow:0 2px 10px rgba(20,30,60,.06)!important}
 html.light:not(#a):not(#b) .ban :is(b,small,span,p){color:#111!important}
 html.light:not(#a):not(#b) .ban svg{stroke:#2563EB!important;color:#2563EB!important}
 html.light:not(#a):not(#b) :is(.mch span,.qp span,.pcch span){background:#fff!important;color:#111!important;border:1px solid rgba(20,30,60,.12)!important;box-shadow:none!important}
@@ -3926,7 +3926,7 @@ html.fcp:not(#a):not(#b):not(#c) #full:not(#d):not(#e) .ftop{z-index:3}
 html.fcp:not(#a):not(#b):not(#c) #full:not(#d):not(#e) .fart{position:absolute!important;top:0;left:0;right:0;height:56vh!important;margin:0!important;z-index:1}
 html.fcp:not(#a):not(#b):not(#c) #full:not(#d):not(#e) #cover{width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
 
-#sheet:not(#a):not(#b):has(.sc.mv){background:rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(28px)!important;backdrop-filter:blur(28px)!important;display:flex;flex-direction:column;justify-content:flex-end}
+#sheet.open:not(#a):not(#b):has(.sc.mv){background:rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(28px)!important;backdrop-filter:blur(28px)!important;display:flex;flex-direction:column;justify-content:flex-end}
 #sheet:not(#a):not(#b) .sc.mv{background:rgba(52,47,48,.82)!important;border:1px solid rgba(255,255,255,.2)!important;border-bottom:0!important;border-radius:36px 36px 0 0!important;margin:0!important;width:100%!important;max-width:none!important;max-height:50vh!important;overflow-y:auto!important;padding:34px 0 env(safe-area-inset-bottom)!important;position:relative;color:#fff!important}
 #sheet:not(#a):not(#b) .sc.mv::before{content:"";position:absolute;top:19px;left:50%;margin-left:-18px;width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}
 #sheet:not(#a):not(#b) .mv .mh{display:flex;gap:14px;align-items:center;padding:0 32px 24px}
@@ -3974,7 +3974,7 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#
 html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#i):not(#j) .fctl{display:grid!important;grid-template-columns:repeat(3,64px);justify-content:center!important;column-gap:46px;padding:0!important}
 html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#i):not(#j) .fctl :is(#pv,#pp,#nx){margin:0!important;transform:none!important;left:auto!important;justify-self:center}
 html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#i):not(#j) #pane.open,html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#i):not(#j).pane #pane,html:not(#a):not(#b):not(#c):not(#d):not(#e) #full:not(#f):not(#g):not(#h):not(#i):not(#j) #pane.on{top:0!important;bottom:0!important;height:100%!important;max-height:none!important}
-#sheet:not(#a):not(#b):not(#c):not(#d):not(#e):has(.sc.mv){background:rgba(0,0,0,.68)!important}
+#sheet.open:not(#a):not(#b):not(#c):not(#d):not(#e):has(.sc.mv){background:rgba(0,0,0,.68)!important}
 </style>
 <script>
 (()=>{const F=document.getElementById('full'),au=document.getElementById('au');if(!F||!au)return;
@@ -4000,11 +4000,63 @@ new MutationObserver(()=>setTimeout(sync,350)).observe(F,{attributes:true,attrib
 F.addEventListener('click',()=>setTimeout(sync,450));
 au.addEventListener('timeupdate',()=>{if(!L.length||!F.classList.contains('open'))return;let x='';for(const l of L){if(l[0]>au.currentTime)break;x=l[1]}say(x||'\u266a')});
 /* shuffle + repeat move into the options sheet */
-const _s=sheet;sheet=function(t,k){_s.apply(this,arguments);const sc=document.querySelector('#sheet .sc.mv');if(sc){const mc=sc.querySelector('.mcs');if(mc&&!mc.querySelector('[data-act=dl],[data-act=rm],[data-act=nodl]'))mc.children[0].insertAdjacentHTML('afterend',`<button class="mc" data-act="nodl"><i>${S('M12 4v11M7 11l5 5 5-5M5 20h14')}</i><span>Download</span></button>`)}if(sc&&F.classList.contains('open'))for(const [a,n] of [['shuf','Shuffle'],['rep','Repeat']])if(!sc.querySelector('[data-act='+a+']'))sc.insertAdjacentHTML('beforeend',`<button class="mr" data-act="${a}">${S('M4 8h13l-3-3M20 16H7l3 3')}<span>${n}</span></button>`)};
+const _s=sheet;sheet=function(t,k){_s.apply(this,arguments);const sc=document.querySelector('#sheet .sc.mv');if(sc){const mc=sc.querySelector('.mcs');if(mc&&!mc.querySelector('[data-act=dl],[data-act=rm],[data-act=nodl]'))mc.children[0].insertAdjacentHTML('afterend',`<button class="mc" data-act="nodl"><i>${S('M12 4v11M7 11l5 5 5-5M5 20h14')}</i><span>Download</span></button>`)}};
 const _a=act;act=function(a){if(a==='nodl')return toast('Demo songs cannot be downloaded');return _a.apply(this,arguments)};
 /* artist: put the menu and player away first */
 addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#sheet .sc.mv [data-act=artist],#full .abar [data-act=artist]'))return;const sh=document.getElementById('sheet');try{closeSheet()}catch(_){sh.className=''}try{window.__fullClose?window.__fullClose():F.classList.remove('open')}catch(_){F.classList.remove('open')}},true);
 /* dock's left button opens the category it shows */
 addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#tabs .tcl'))return;e.stopPropagation();e.preventDefault();act('tab',{id:view.n});scrollTo(0,0);const m=document.getElementById('main');if(m)m.scrollTop=0},true)})();
+</script>
+<style>
+/* r101: player controls, back buttons, light theme */
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl{display:grid!important;grid-template-columns:repeat(5,56px)!important;justify-content:space-between!important;align-items:center;column-gap:0!important;padding:0!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl :is(#shuf,#rep,#pv,#pp,#nx){display:grid!important;place-items:center;position:relative!important;inset:auto!important;width:56px!important;height:56px!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;justify-self:center}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl :is(#pv,#pp,#nx)::before{inset:8px!important;margin:0!important;width:auto!important;height:auto!important;transform:none!important;translate:none!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl :is(#shuf,#rep){background:none!important;border:0!important;box-shadow:none!important;color:var(--pc)!important;opacity:.55}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl :is(#shuf,#rep).on{opacity:1;color:var(--ac,var(--g))!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl :is(#shuf,#rep) svg{width:24px!important;height:24px!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl{margin-left:0!important;margin-right:0!important;width:100%!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main .rmt,html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main .rmt *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv .mc.on i{background:#d92d5c!important;color:#fff!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main :is(.ph,.arh,.ah) div{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main :is(.ph,.arh,.ah) :is(.arb,.pill,.big,.ic) *{color:#15151a!important;-webkit-text-fill-color:#15151a!important;text-shadow:none!important}
+#fbk,#shbk{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 12px);width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(127,127,127,.32);color:#fff;z-index:6}
+#shbk{display:none}#sheet.open:has(.sc.mv) #shbk{display:grid}
+#fbk svg,#shbk svg{width:24px;height:24px}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full.pane #fbk{display:none}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main .back2{position:absolute!important;top:calc(env(safe-area-inset-top) + 12px)!important;left:14px!important;right:auto!important;margin:0!important;transform:none!important;z-index:6}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main .alh{padding-top:calc(env(safe-area-inset-top) + 68px)!important}
+/* light: player */
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full{--pc:#15151a!important;color:#15151a!important;background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--cover-rgb,150,150,160)) 30%,#fff),#f6f7f9 75%)!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full::before,html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full::after{display:none!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full :is(#seek,.ab,.abar div){background:rgba(0,0,0,.1)!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full #sf{background:#15151a!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .avol input{background:linear-gradient(90deg,#15151a var(--v),rgba(0,0,0,.18) var(--v))!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .abar div button+button{border-color:rgba(0,0,0,.18)!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #fbk,html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #shbk{background:#fff;color:#15151a;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+/* light: more menu */
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet.open:has(.sc.mv){background:rgba(20,20,30,.3)!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv{background:#fff!important;border-color:rgba(0,0,0,.08)!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv :is(.mh b,.mr,.mr span,.mr svg){color:#15151a!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv :is(.mh span,.mc,.mc span){color:#4a4a55!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv .mc i{background:#eceef2!important;color:#15151a!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv .mhr{background:rgba(0,0,0,.1)}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #sheet .sc.mv::before{background:rgba(0,0,0,.2)}
+/* light: page headers, radio tiles, missing pictures */
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #main :is(.ph,.arh,.ah) :is(h1,h2,b,span,small,p){color:#fff!important;-webkit-text-fill-color:#fff!important;background-color:transparent!important;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl #shuf{order:1!important;grid-column:1!important;grid-row:1!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl #pv{order:2!important;grid-column:2!important;grid-row:1!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl #pp{order:3!important;grid-column:3!important;grid-row:1!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl #nx{order:4!important;grid-column:4!important;grid-row:1!important}
+html:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full .fctl #rep{order:5!important;grid-column:5!important;grid-row:1!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) #full :is(.tm,.tm *){color:#33333b!important;-webkit-text-fill-color:#33333b!important;opacity:1!important}
+html.light:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13) :is(.art,#cover,.sdi){background-color:#d5d8de!important}
+</style>
+<script>
+(()=>{const F=document.getElementById('full'),S=document.getElementById('sheet'),ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const mk=(id,a)=>{const b=document.createElement('button');b.id=id;b.setAttribute('aria-label','Back');if(a)b.dataset.act=a;b.innerHTML=ic;return b};
+F.appendChild(mk('fbk','close'));
+const c=F.querySelector('.fctl'),sh=document.getElementById('shuf');if(c&&sh){c.prepend(sh);c.append(document.getElementById('rep'))}
+const _s=sheet;sheet=function(){_s.apply(this,arguments);if(S.querySelector('.sc.mv')){const b=mk('shbk');b.onclick=e=>{e.stopPropagation();closeSheet()};S.appendChild(b)}};ui()})();
 </script>
 </body></html>
