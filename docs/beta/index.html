@@ -1,4 +1,4 @@
-<!-- upload check r98 20261221-2255 -->
+<!-- upload check r100 20261222-0417 -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -946,8 +946,8 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#ugandan gospel','ugandan gospel songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r98',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
-[['note','Cleaner and calmer','New look for the More menu, swipe the player down to close it, hide songs you do not want, and clearer lyrics and messages.'],['note','Smoother listening','Podcast episodes now open with a new show page and a working Follow button. Radio remembers its shelves. New songs start instantly, and songs that only exist as videos are found.'],['note','App icons','Pick a new icon for Bupe in Settings. A festive Christmas icon turns on by itself from 20 to 26 December.'],['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
+const REL={id:'r100',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+[['note','Home and glass','A bigger, bolder Home screen, and the bottom bar and mini player now glow with the colour of the song playing.'],['note','New artist and playlist look','Full-width artist photos, round buttons, an About section, and a bottom bar that takes the colour of the song you are playing.'],['note','Cleaner and calmer','New look for the More menu, swipe the player down to close it, hide songs you do not want, and clearer lyrics and messages.'],['note','Smoother listening','Podcast episodes now open with a new show page and a working Follow button. Radio remembers its shelves. New songs start instantly, and songs that only exist as videos are found.'],['note','App icons','Pick a new icon for Bupe in Settings. A festive Christmas icon turns on by itself from 20 to 26 December.'],['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
 [['search','Search finds everything','Music videos from official artist channels now show up in search, not only studio songs. Songs that failed once are no longer hidden for 14 days.'],['note','Podcasts','Open a show to Follow it, heart episodes, see New episodes, and browse Zambian podcasts. A New for you pop-up shows new episodes and new releases.']],
 [['play','Back button','The player has a back button at the top left. The player and menus open and close smoothly, and the mini player works from Settings.'],['note','Podcasts','Podcast shelves now load real shows (Science, Gaming, History, Comedy, Technology, True crime) and episodes play.'],['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
 [['home','Exact NepTune colours','Charcoal dark mode, soft white light mode, neater glass and sizes on Home, mini player and dock.']],
@@ -3757,6 +3757,70 @@ const hb=document.createElement('button');hb.setAttribute('data-act','hidesong')
 F.addEventListener('touchstart',e=>{on=0;if(!F.classList.contains('open')||e.touches.length!=1)return;const t=e.touches[0];if(t.clientY>innerHeight*.6||e.target.closest('input,button,#pane,#outc,.fbar'))return;x0=t.clientX;y0=t.clientY;dy=0;t0=Date.now();on=1},{passive:true});
 F.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dx=t.clientX-x0;dy=t.clientY-y0;if(on==1){if(Math.abs(dx)>Math.abs(dy)+6||dy<-6){on=0;return}if(dy>8){on=2;F.style.transition='none'}}if(on==2){F.style.transform='translate3d(0,'+Math.max(0,dy)+'px,0)'}},{passive:true});
 F.addEventListener('touchend',()=>{if(on!=2){on=0;return}on=0;const v=dy/Math.max(1,Date.now()-t0);if(dy>130||v>.55){F.style.transition='transform .26s cubic-bezier(.22,1,.36,1)';F.style.transform='translate3d(0,100%,0)';try{window.__fullClose?window.__fullClose():F.classList.remove('open')}catch(e){}setTimeout(()=>{F.style.transition='';F.style.transform=''},520)}else{F.style.transition='transform .28s cubic-bezier(.22,1,.36,1)';F.style.transform='';setTimeout(()=>{F.style.transition=''},300)}},{passive:true})}}
+})()}catch(e){}
+
+/* ---- r99: artist and playlist pages in the NepTune style, tinted glass ---- */
+try{(()=>{
+const st=document.createElement('style');st.textContent=`
+html:not(.light):not(.lite):not(.noglass):not(#a):not(#b):not(#c) #mini{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07)),linear-gradient(135deg,hsl(var(--h) calc(52% * var(--sk) + 8%) 32% / .78),hsl(calc(var(--h) + 14) calc(46% * var(--sk) + 6%) 15% / .86))!important}
+html:not(.light):not(.lite):not(.noglass):not(#a):not(#b):not(#c) :is(#tabs .tnav,#tabs .tsr,#tabs .tcl){background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07)),linear-gradient(135deg,hsl(var(--h) calc(46% * var(--sk) + 8%) 27% / .66),hsl(calc(var(--h) + 12) calc(40% * var(--sk) + 6%) 12% / .74))!important}
+html:not(.light):not(#a):not(#b):not(#c) #tabs .tnav button.on .ti{background:linear-gradient(135deg,hsl(var(--h) calc(50% * var(--sk) + 10%) 42% / .55),hsl(calc(var(--h) + 12) calc(44% * var(--sk) + 8%) 24% / .5))!important}
+/* home screen, NepTune style */
+html #main .gr{display:block;font-size:35px!important;font-weight:600!important;letter-spacing:-.4px;margin-bottom:2px;color:hsl(var(--ah) calc(var(--k)*50% + 30%) 72%)!important}
+html #main .tch{padding:14px 22px;font-size:18px;font-weight:700;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.08)}
+html #main .tch svg{width:22px;height:22px;color:hsl(var(--ah) calc(var(--k)*60% + 30%) 70%)}
+html #main .tch .fl{font-size:22px}
+html #main .sdh{margin:22px 0 14px;gap:16px}
+html #main .sdh i{width:64px;height:64px}
+html #main .sdh small{font-size:15px;letter-spacing:.6px;opacity:.75}
+html #main .sdh b{font-size:30px!important;letter-spacing:-.8px}
+html #main .sdg{gap:10px}
+html #main .sdi{border-radius:24px;border:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html #main .sdi b{font-size:14.5px;font-weight:800;padding:34px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+html #main .sec h2{font-size:30px;font-weight:800;letter-spacing:-.6px}
+html .ah .arp,html .ah .arp.dk{width:calc(100% + 32px)!important;max-width:none!important;margin:calc(-54px - env(safe-area-inset-top)) -16px 0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;position:relative!important;aspect-ratio:auto!important}
+html .ah .arp .im{width:100%!important;aspect-ratio:4/5!important;border-radius:0!important;-webkit-mask-image:linear-gradient(#000 60%,transparent 100%);mask-image:linear-gradient(#000 60%,transparent 100%)}
+html .ah .arp .l1{display:none!important}
+html .ah .arp .l2{position:absolute!important;left:0!important;right:0!important;bottom:2px!important;border:0!important;color:#fff!important;font-size:46px!important;line-height:1.05;letter-spacing:-1px;text-transform:none!important;text-align:center;padding:0 16px!important;text-shadow:0 4px 30px rgba(0,0,0,.55)}
+html.light .ah .arp .l2{color:#fff!important}
+html .ah .ahs{font-size:15px;font-weight:600;margin:8px 0 6px}
+html .ah .arb{justify-content:center;gap:12px;flex-wrap:nowrap;margin:14px 0 8px;padding:0 4px}
+html .ah .arb .pill{font-size:0!important;width:52px;height:52px;min-width:0;flex:none;padding:0!important;border-radius:50%!important;gap:0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important}
+html .ah .arb .pill svg{width:22px;height:22px}
+html .ah .arb .pill[data-act="playall"]{width:84px;height:84px;background:#f4f4f4!important;color:#0b0b0d!important;border:0!important;order:3}
+html .ah .arb .pill[data-act="playall"] svg{width:34px;height:34px}
+html .ah .arb .pill[data-act="shufplay"]{order:1}html .ah .arb .pill[data-act="moodplay"]{order:2}html .ah .arb .pill[data-act="dlall"]{order:4}html .ah .arb .pill[data-act="follow"]{order:5}
+#main .sec h2{font-size:27px;font-weight:800;letter-spacing:-.4px}
+#main .card[data-act="album"]{width:176px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#main .card[data-act="album"] .art{width:176px!important;height:176px!important;border-radius:20px!important}
+#main .card[data-act="album"] b{font-size:16px;font-weight:700}
+.rep .fa{width:128px!important;text-align:center}
+.rep .fav2{width:128px!important;height:128px!important;border-radius:50%!important}
+.rep .fa span{font-size:14px!important;font-weight:600;margin-top:8px}
+.abt{padding:2px 2px 8px}
+.abp{font-size:17px;line-height:1.5;font-weight:600;color:var(--m);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 8px}
+.abp.open{-webkit-line-clamp:unset}
+.abm{background:none;border:0;color:var(--g);font:inherit;font-size:16px;font-weight:700;padding:6px 0 14px}
+.abc{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.abc span{display:inline-flex;align-items:center;padding:14px 20px;border-radius:99px;border:1.5px solid rgba(255,255,255,.22);font-size:16px;font-weight:700}
+html.light .abc span{border-color:rgba(0,0,0,.2)}
+html .ph .pcv{width:min(76vw,320px)!important;height:min(76vw,320px)!important;margin:6px auto 0!important}
+html .ph .pcv .art2,html .ph .pcv .cvg,html .ph .pcv>div{border-radius:28px!important}
+html .ph h1{font-size:38px!important;font-weight:800;text-align:center;letter-spacing:-.8px;margin:20px 0 4px!important}
+html .ph p{text-align:center;opacity:.65;font-weight:600}`;
+document.head.appendChild(st);
+const AB={};
+const ensureAb=name=>{if(AB[name]!==undefined)return;AB[name]=null;(async()=>{for(const q of [name,name+' (musician)',name+' (singer)']){try{const r=await raceT(fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.replace(/ /g,'_'))+'?redirect=true'),8000);if(!r.ok)continue;const j=await r.json();if(j.type!='standard'||!j.extract)continue;if(!/(singer|rapper|musician|band|artist|DJ|songwriter|vocalist|group|producer|composer|duo)/i.test(String(j.extract).slice(0,300)))continue;AB[name]={t:String(j.extract)};break}catch(e){}}
+if(AB[name]&&view.n=='ar'&&view.id==name&&!view.al)draw()})()};
+{const _arV=arV;arV=function(name){const h=_arV.apply(this,arguments);try{if(view.al)return h;const a=AR[name]||{},d=a.dz,subs=a.ytm&&a.ytm.s?subTxt(a.ytm.s):'',fans=d&&d.fans?fanTxt(d.fans):'';ensureAb(name);const ab=AB[name];
+if(!ab&&!subs&&!fans)return h;return h+`<div class="sec"><h2>About the artist</h2></div><div class="abt">${ab?`<p class="abp" id="abp">${esc(ab.t)}</p>${ab.t.length>200?'<button class="abm" data-act="abmore">More</button>':''}`:''}<div class="abc">${subs?`<span>${esc(subs)}</span>`:''}${fans?`<span>${esc(fans)}</span>`:''}</div></div>`}catch(e){return h}}}
+{const _a6=act;act=function(a,d,b){if(a=='abmore'){const p=document.getElementById('abp');if(p){const o=p.classList.toggle('open');const bt=document.querySelector('.abm');if(bt)bt.textContent=o?'Less':'More'}return}return _a6.apply(this,arguments)}}
+/* the colours of an artist, album or playlist photo tint the page and the glass; going back restores the song's colours */
+let wasT=false;
+{const _d3=draw;draw=function(){const r=_d3.apply(this,arguments);try{let art='',id='';
+if(view.n=='ar'){if(view.al){art=view.al.cover;id='al:'+view.al.id}else{const a=AR[view.id];if(a){art=a.dz?a.dz.pic:(a.ytm&&a.ytm.pic)||(a.top&&(a.top.find(x=>x.art)||{}).art)||'';id='ar:'+view.id}}}
+else if(view.n=='pl'){const p=getPl(view.id),t0=p&&p.tracks&&p.tracks.find(x=>x.art);if(t0){art=t0.art;id='pl:'+view.id}}
+if(art&&id){wasT=true;theme({id,art,title:id})}else if(wasT){wasT=false;thmFor=null;const t=queue[idx];if(t)theme(t)}}catch(e){}return r}}
 })()}catch(e){}
 </script>
 </body></html>
