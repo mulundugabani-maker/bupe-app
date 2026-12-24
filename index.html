@@ -952,7 +952,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r118',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r120',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['note','Self-cleaning','After each update the app clears its old saved song matches by itself, so songs do not stop playing after an update.'],['note','Faster replays','Songs that played well are remembered for a few hours, even after you close the app, so they start without asking YouTube again.'],['note','Lighter app','Long song lists draw only what is on screen, and animations stop while the app is in the background.'],['note','Every song plays','Search no longer hides songs. When a song has two versions, both show, the full-length one first. A song that will not start now tries other versions before skipping.'],['note','Lighter Queue and Related','These two pages now open plain and smooth, like Lyrics.'],['note','Merry Christmas','A new festive greeting screen.'],['note','Home and glass','A bigger, bolder Home screen, and the bottom bar and mini player now glow with the colour of the song playing.'],['note','New artist and playlist look','Full-width artist photos, round buttons, an About section, and a bottom bar that takes the colour of the song you are playing.'],['note','Cleaner and calmer','New look for the More menu, swipe the player down to close it, hide songs you do not want, and clearer lyrics and messages.'],['note','Smoother listening','Podcast episodes now open with a new show page and a working Follow button. Radio remembers its shelves. New songs start instantly, and songs that only exist as videos are found.'],['note','App icons','Pick a new icon for Bupe in Settings. A festive Christmas icon turns on by itself from 20 to 26 December.'],['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
 [['search','Search finds everything','Music videos from official artist channels now show up in search, not only studio songs. Songs that failed once are no longer hidden for 14 days.'],['note','Podcasts','Open a show to Follow it, heart episodes, see New episodes, and browse Zambian podcasts. A New for you pop-up shows new episodes and new releases.']],
 [['play','Back button','The player has a back button at the top left. The player and menus open and close smoothly, and the mini player works from Settings.'],['note','Podcasts','Podcast shelves now load real shows (Science, Gaming, History, Comedy, Technology, True crime) and episodes play.'],['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
@@ -4358,6 +4358,42 @@ const sheet=()=>{const sc=document.querySelector('#sheet .sc');if(!sc||sc.queryS
 sc.appendChild(btn('Add all '+q.length+' queued songs to playlist',()=>{const l=queue.slice();closeSheet();addAll(l)}))};
 const watch=(s,f)=>{const e=document.querySelector(s);if(e)new MutationObserver(f).observe(e,{childList:true,subtree:true})};
 watch('#main',page);watch('#sheet',sheet);page();
+})();
+</script>
+<style>
+#avsw{position:absolute;top:calc(env(safe-area-inset-top,0px) + 15px);left:50%;transform:translateX(-50%);z-index:5;display:none;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+#avsw button{border:0;border-radius:999px;height:30px!important;min-height:0!important;min-width:0!important;line-height:30px;padding:0 16px!important;font:inherit;font-weight:700;font-size:13px;color:#fff;background:none}
+#avsw button.on{background:rgba(255,255,255,.22)}
+#vid{position:fixed;inset:0;z-index:55;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;color:#fff;text-align:center;padding:12px}
+#vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:18px}
+#vid button,#vid a{padding:11px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;text-decoration:none}
+</style>
+<script>
+/* Audio / Video switch for songs that come from YouTube, and hands-free updates */
+(()=>{
+const ytId=()=>{try{const t=queue[idx];return t&&t.yt&&vid(t.yt)||null}catch(e){return null}};
+const full=document.querySelector('#full');
+if(full){
+const sw=document.createElement('div');sw.id='avsw';sw.innerHTML='<button type="button" class="on">Audio</button><button type="button">Video</button>';full.appendChild(sw);
+const show=()=>{sw.style.display=ytId()?'flex':'none'};setInterval(show,800);
+sw.lastChild.onclick=e=>{e.stopPropagation();const id=ytId();if(!id)return;
+const was=!au.paused,start=Math.floor(au.currentTime||0),song=queue[idx];let at=start,seen=false;au.pause();
+const o=document.createElement('div');o.id='vid';
+const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';
+f.src=`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&enablejsapi=1&rel=0&start=${start}&origin=${encodeURIComponent(location.origin)}`;
+f.onload=()=>f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*');
+const msg=ev=>{if(ev.source!==f.contentWindow)return;try{const d=JSON.parse(ev.data);if(d.info&&typeof d.info.currentTime==='number'){at=d.info.currentTime;seen=true}}catch(x){}};addEventListener('message',msg);
+const back=document.createElement('button');back.type='button';back.textContent='Back to audio';
+const link=document.createElement('a');link.href='https://www.youtube.com/watch?v='+id;link.textContent='Open in YouTube';
+const guard=setInterval(()=>{if(!au.paused){au.pause()}},500);
+back.onclick=()=>{clearInterval(guard);removeEventListener('message',msg);o.remove();if(queue[idx]!==song)return;if(seen)try{au.currentTime=at}catch(x){}if(was)au.play().catch(()=>{})};
+o.append(f,back,link);document.body.appendChild(o)};
+}
+/* apply a freshly downloaded page straight away if nothing is playing */
+const born=Date.now(),ask=window.bupeOta;
+window.bupeOta=st=>{if(Date.now()-born<45000&&au.paused&&!sessionStorage.getItem('otaR')){sessionStorage.setItem('otaR','1');location.reload()}else ask&&ask(st)};
+let last=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-last<18e5)return;last=Date.now();try{checkNow(false)}catch(e){}});
 })();
 </script>
 </body></html>
