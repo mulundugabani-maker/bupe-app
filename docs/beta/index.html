@@ -952,7 +952,7 @@ function openWrapped(){window.__wrap&&window.__wrap()}
 const nmfH=()=>shelf('nmf'+YEAR,new Date().getDay()==5?'It\u2019s New Music Friday!':'New music for you','search='+encodeURIComponent('new african music '+YEAR));
 const DSC=[['#zambian pop','zambian pop songs'],['#kalindula','kalindula songs'],['#afro soul','afro soul songs'],['#worship','african worship songs'],['#rumba','congolese rumba songs'],['#amapiano','amapiano hits'],['#acapella','gospel acapella songs']];
 const discoverH=()=>`<h2 style="margin-top:4px">Discover something new</h2><div class="dsc">${DSC.map((d,i)=>`<div class="dsi" data-act="sq" data-q="${esc(d[1])}" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.76) 100%),var(--s${(i*2+3)%IMG.length})"><b>${d[0]}</b></div>`).join('')}</div>`;
-const REL={id:'r128',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
+const REL={id:'r132',v:'',note:'Updates take about 4 minutes and your songs and playlists stay safe. Thank you for using Bupe!',hist:[
 [['note','Self-cleaning','After each update the app clears its old saved song matches by itself, so songs do not stop playing after an update.'],['note','Faster replays','Songs that played well are remembered for a few hours, even after you close the app, so they start without asking YouTube again.'],['note','Lighter app','Long song lists draw only what is on screen, and animations stop while the app is in the background.'],['note','Every song plays','Search no longer hides songs. When a song has two versions, both show, the full-length one first. A song that will not start now tries other versions before skipping.'],['note','Lighter Queue and Related','These two pages now open plain and smooth, like Lyrics.'],['note','Merry Christmas','A new festive greeting screen.'],['note','Home and glass','A bigger, bolder Home screen, and the bottom bar and mini player now glow with the colour of the song playing.'],['note','New artist and playlist look','Full-width artist photos, round buttons, an About section, and a bottom bar that takes the colour of the song you are playing.'],['note','Cleaner and calmer','New look for the More menu, swipe the player down to close it, hide songs you do not want, and clearer lyrics and messages.'],['note','Smoother listening','Podcast episodes now open with a new show page and a working Follow button. Radio remembers its shelves. New songs start instantly, and songs that only exist as videos are found.'],['note','App icons','Pick a new icon for Bupe in Settings. A festive Christmas icon turns on by itself from 20 to 26 December.'],['note','Live sets and suggestions','Amapiano live sets and live shows on Radio. Podcast suggestions for football, Christian (UK), Zambia and audiobooks. Official artist channels come first in search.'],['play','Artist pages','A Live and videos shelf on every artist page.']],
 [['search','Search finds everything','Music videos from official artist channels now show up in search, not only studio songs. Songs that failed once are no longer hidden for 14 days.'],['note','Podcasts','Open a show to Follow it, heart episodes, see New episodes, and browse Zambian podcasts. A New for you pop-up shows new episodes and new releases.']],
 [['play','Back button','The player has a back button at the top left. The player and menus open and close smoothly, and the mini player works from Settings.'],['note','Podcasts','Podcast shelves now load real shows (Science, Gaming, History, Comedy, Technology, True crime) and episodes play.'],['play','Player looks','New Player settings: backgrounds (Cover blur, Mesh, Gradient, Echo glow, AMOLED black), Capsule or Bloom buttons, cover corners. Repeat-one 1 sits inside the arrows. Current lyric line shows on the player.'],['note','Calmer glass','Dock, mini player and top pill are lighter and thinner. Smoother screen changes.'],['play','Player and queue','Repeat sits fully inside the bottom pill. Queue shows Up next. Smaller More menu text.'],['note','Radio and Podcasts','Mixes and topics now start playing even before you have history.']],
@@ -3105,7 +3105,7 @@ window.G=G;window.__AR=AR;
 {const _th=theme;theme=function(t){_th.apply(this,arguments);try{const r=document.documentElement.style;r.setProperty('--bgart',t&&t.art&&!/^data:/.test(t.art)?`url('${hq(t.art,120).replace(/'/g,'%27')}')`:'none')}catch(e){}}}
 /* ---- art colour ---- */
 let MY=1;
-const AP=window.AP=()=>Object.assign({pal:'song',surf:'black',glass:1,lite:0,noai:1,skip:1},ls.get('ap',{})||{});
+const AP=window.AP=()=>Object.assign({pal:'song',surf:'black',glass:1,lite:0,noai:1,skip:1,fcp:1,pb:1},ls.get('ap',{})||{});
 const PSM={tonal:[1,0],vibrant:[1,0],expr:[1,25],fid:[1,0],fruit:[1,70],neutral:[.35,0],mono:[0,0]};
 const paintArt=(h,k)=>{const r=document.documentElement.style,A=AP();let hh=262,lime=1;{const P=PSM[A.ps||'tonal']||[1,0];k=+k*P[0];h=+h+P[1]}if(A.art===0){h=(A.acc!=null?+A.acc:205)+(PSM[A.ps||'tonal']||[1,0])[1];k=(PSM[A.ps||'tonal']||[1,0])[0];r.setProperty('--h',h);r.setProperty('--sk',k.toFixed(2))}else{r.setProperty('--h',Math.round(h));r.setProperty('--sk',(+k).toFixed(2))}if(MY&&k>=.14){lime=0;hh=((+h%360)+360)%360;hh=Math.round(hh%360)}r.setProperty('--ah',hh);r.setProperty('--as',lime?'0%':'70%');r.setProperty('--k',lime?0:Math.min(1,.45+k*.7).toFixed(2))};
 window.__myPaint=()=>{try{const th=ls.get('theme',null);{const A=AP(),ac=A.acc!=null;paintArt(th?th.h:(ac?+A.acc:74),th?th.k:(ac?1:0))}}catch(e){paintArt(74,0)}};
@@ -4366,7 +4366,7 @@ watch('#main',page);watch('#sheet',sheet);page();
 #avsw button.on{background:rgba(255,255,255,.22)}
 #vid{position:absolute;z-index:4;border-radius:14px;overflow:hidden;opacity:0;transition:opacity .25s;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 #vid.ready{opacity:1}
-#vid iframe{width:100%;height:100%;border:0;pointer-events:none}
+#vid iframe{width:356px;height:200px;border:0;pointer-events:none;transform-origin:0 0;transform:scale(var(--z,1))}
 </style>
 <script>
 /* Audio / Video switch for songs that come from YouTube, and hands-free updates */
@@ -4384,23 +4384,23 @@ let reveal=null;const start=want=>{const id=ytId();if(!id||close)return;let prim
 const cover=document.querySelector('#cover'),song=queue[idx];let vt=0,state=-1,lastSeek=0,shown=false;
 const o=document.createElement('div');o.id='vid';
 const f=document.createElement('iframe');f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
-f.src=`https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&enablejsapi=1&rel=0&iv_load_policy=3&fs=0&start=${Math.floor(au.currentTime||0)}&origin=${encodeURIComponent(location.origin)}`;
+f.src=`https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&enablejsapi=1&rel=0&iv_load_policy=3&cc_load_policy=0&fs=0&start=${Math.floor(au.currentTime||0)}&origin=${encodeURIComponent(location.origin)}`;
 const send=(func,args)=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');
 const seek=()=>{lastSeek=Date.now();send('seekTo',[au.currentTime+.25,true])};
 const follow=()=>{send('mute');if(!want){if(primed)send('pauseVideo');return}send(au.paused?'pauseVideo':'playVideo')};
 const onSeek=()=>{seek();follow()};
 const sync=()=>{if(queue[idx]!==song||!full.classList.contains('open'))return close();if(!want)return place();
 if(au.paused){if(state===1)send('pauseVideo')}else if(state!==1&&state!==3)send('playVideo');
-if(shown&&!au.paused&&state===1&&Math.abs(vt-au.currentTime)>.7&&Date.now()-lastSeek>2500)seek();place()};
+if(shown&&!au.paused&&state===1&&Math.abs(vt-au.currentTime)>1.5&&Date.now()-lastSeek>5000)seek();place()};
 const msg=ev=>{if(ev.source!==f.contentWindow)return;try{const d=JSON.parse(ev.data);if(d.event==='onError'){close();toast('This video can\u2019t play here');return}const i=d.info;if(!i)return;
 if(typeof i.currentTime==='number')vt=i.currentTime;
-if(typeof i.playerState==='number'){state=i.playerState;if(state===1&&!want){primed=true;send('pauseVideo')}else if(state===1&&!shown){shown=true;seek();setTimeout(()=>{o.classList.add('ready');cover.style.opacity='0';sw.lastChild.textContent='Video';if(au.paused)send('pauseVideo')},200)}}}catch(x){}};
-const place=()=>{const c=cover.getBoundingClientRect(),r=full.getBoundingClientRect(),w=r.width-28;o.style.left='14px';o.style.width=w+'px';o.style.height=w*9/16+'px';o.style.top=c.top-r.top+(c.height-w*9/16)/2+'px'};
+if(typeof i.playerState==='number'){state=i.playerState;if(state===1&&!want){primed=true;send('pauseVideo')}else if(state===1&&!shown){shown=true;send('unloadModule',['captions']);seek();setTimeout(()=>{o.classList.add('ready');cover.style.opacity='0';sw.lastChild.textContent='Video';if(au.paused)send('pauseVideo')},1200)}}}catch(x){}};
+const place=()=>{const c=cover.getBoundingClientRect(),r=full.getBoundingClientRect(),w=r.width-28;o.style.left='14px';o.style.width=w+'px';o.style.height=w*9/16+'px';o.style.setProperty('--z',w/356);o.style.top=c.top-r.top+(c.height-w*9/16)/2+'px'};
 f.onload=()=>{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*');send('addEventListener',['onError']);follow()};
 addEventListener('message',msg);au.addEventListener('play',follow);au.addEventListener('pause',follow);au.addEventListener('seeked',onSeek);
 const timer=setInterval(sync,400);
-const wait=()=>{tabs(true);sw.lastChild.textContent='Loading\u2026';cover.style.transition='opacity .35s';slow=setTimeout(()=>{if(!shown){close();toast('Video is taking too long. Check your internet.')}},20000)};
-reveal=()=>{if(want)return;want=true;wait();seek();follow()};
+const wait=()=>{tabs(true);sw.lastChild.textContent='Loading\u2026';cover.style.transition='opacity .35s';slow=setTimeout(()=>{if(!shown){close();toast('This video couldn\u2019t load. The song is still playing.')}},25000)};
+reveal=()=>{if(want)return;if(!primed){close();return start(true)}want=true;wait();seek();follow()};
 close=()=>{clearInterval(timer);clearTimeout(slow);removeEventListener('message',msg);au.removeEventListener('play',follow);au.removeEventListener('pause',follow);au.removeEventListener('seeked',onSeek);close=null;reveal=null;tabs(false);sw.lastChild.textContent='Video';cover.style.opacity='';o.classList.remove('ready');setTimeout(()=>o.remove(),350)};
 o.style.pointerEvents='none';o.appendChild(f);full.appendChild(o);place();if(want)wait()};
 sw.lastChild.onclick=e=>{e.stopPropagation();reveal?reveal():start(true)};
@@ -4446,4 +4446,62 @@ const show=()=>{b.style.display=navigator.onLine?'none':'block'};
 addEventListener('offline',show);addEventListener('online',()=>{show();try{draw()}catch(e){}});show();
 })();
 </script>
+<style>
+#avsw{top:calc(env(safe-area-inset-top,0px) + 8px)!important;padding:2px!important;z-index:30!important;background:rgba(0,0,0,.5)!important}
+#lr{margin:18px 14px}#lr h2{margin:0 0 10px}
+#lr button{display:flex;width:100%;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;text-align:left}
+#lr button small{margin-left:auto;opacity:.7}
+html.light #lr button{background:#fff;border-color:rgba(0,0,0,.12)}
+</style>
+<script>
+/* Live radio from the free Radio Browser directory */
+(()=>{
+const ra=new Audio();let on='',list=null,busy=false;
+const paint=()=>document.querySelectorAll('#lr button').forEach(b=>b.lastChild.textContent=b.dataset.u===on?'Stop':'Live');
+const stop=()=>{on='';ra.pause();ra.removeAttribute('src');paint()};
+const tune=(u,n)=>{if(on===u)return stop();au.pause();on=u;ra.src=u;paint();toast('Tuning to '+n);ra.play().catch(()=>{if(on===u){stop();toast(n+' isn\u2019t available right now')}})};
+au.addEventListener('play',stop);
+const load=async()=>{if(list||busy||!navigator.onLine)return;busy=true;try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/ZM?hidebroken=true&order=clickcount&reverse=true&limit=40');const j=await r.json();let sc=[];try{sc=await(await fetch('https://de1.api.radio-browser.info/json/stations/byname/soundcity?hidebroken=true&order=clickcount&reverse=true&limit=30')).json();sc=sc.filter(s=>/^(NG|KE|ZM|GH|UG|TZ)$/.test(s.countrycode))}catch(e){}
+const seen={};list=[...sc,...j].filter(s=>/^https:/.test(s.url_resolved)&&!seen[s.url_resolved]&&(seen[s.url_resolved]=1));add()}catch(e){}busy=false};
+const add=()=>{const m=document.querySelector('#main');let ok=false;try{ok=view.n==='radio'}catch(e){}
+if(!ok)ok=!!m&&/^\s*Radio/.test((m.querySelector('h1')||{}).textContent||'');
+if(!m||!ok||m.querySelector('#lr'))return;if(!list)return void load();
+const box=document.createElement('div');box.id='lr';const h=document.createElement('h2');h.textContent='Live radio \u00b7 Soundcity and Zambia';box.appendChild(h);
+if(!list.length)box.append('No stations found right now.');
+list.forEach(s=>{const b=document.createElement('button');b.type='button';b.dataset.u=s.url_resolved;const a=document.createElement('span');a.textContent=s.name.trim();const t=document.createElement('small');b.append(a,t);b.onclick=()=>tune(s.url_resolved,s.name.trim());box.appendChild(b)});
+m.appendChild(box);paint()};
+const m=document.querySelector('#main');if(m)new MutationObserver(add).observe(m,{childList:true,subtree:true});
+})();
+</script>
+<style>
+#ny{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .5s;overflow:hidden}
+#ny.in{opacity:1}
+#ny>div{position:relative;width:min(280px,80vw);padding:30px 20px;border-radius:32px;text-align:center;color:#fff;background:linear-gradient(160deg,#2b2145,#0d0b16);border:1px solid rgba(255,224,150,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#ny small{letter-spacing:4px;font-weight:700;color:#ffdd99}
+#ny h2{margin:8px 0 6px;font-size:30px;line-height:1.15}
+#ny p{margin:0;opacity:.75;font-size:14px}
+#ny i{position:absolute;top:0;width:7px;height:7px;border-radius:2px;pointer-events:none}
+</style>
+<script>
+/* New Year card, and put the Christmas icon away after the season */
+(()=>{
+const d=new Date(),mo=d.getMonth(),day=d.getDate(),yr=mo===11?d.getFullYear()+1:d.getFullYear();
+if(!(mo===11&&day>=20&&day<=26)&&!ls.get('xmasoff'+yr,0)){try{if(window.BupeNative&&BupeNative.iconGet&&BupeNative.iconGet()==='festive')BupeNative.iconSet('classic');ls.set('xmasoff'+yr,1)}catch(e){}}
+if(!((mo===11&&day===31)||(mo===0&&day<=7))||ls.get('ny'+yr,0))return;
+const show=()=>{const nm=document.querySelector('input[placeholder="Your name"]');if(document.querySelector('#onb,#xm')||(nm&&nm.getClientRects().length&&nm.getBoundingClientRect().top<innerHeight))return void setTimeout(show,3000);
+const o=document.createElement('div');o.id='ny';o.innerHTML=`<div><small>${yr}</small><h2>Happy New<br>Year</h2><p>Thank you for listening with Bupe.</p></div>`;
+const close=()=>{o.classList.remove('in');setTimeout(()=>o.remove(),600)};o.onclick=close;document.body.appendChild(o);ls.set('ny'+yr,1);setTimeout(()=>o.classList.add('in'),30);
+for(let i=0;i<70;i++){const g=document.createElement('i');g.style.left=Math.random()*100+'%';g.style.background=['#ffd56b','#fff3c4','#f7a8ff','#8fe6ff'][i%4];o.appendChild(g);
+g.animate&&g.animate([{transform:'translateY(-20px) rotate(0) scale(1)',opacity:0},{opacity:1,offset:.15},{transform:`translate(${Math.random()*60-30}px,${innerHeight}px) rotate(${Math.random()*720}deg) scale(.5)`,opacity:.2}],{duration:2600+Math.random()*2200,delay:Math.random()*1500,easing:'ease-in',fill:'both'})}
+setTimeout(close,6500)};
+setTimeout(show,1500);
+})();
+</script>
+<style>
+/* Material look: the top profile pill is solid, not glass */
+html.mat:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(.tb,.tb2) .tbg{background:hsl(var(--ah) calc(var(--k)*55%) 22%)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.mat.light:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(.tb,.tb2) .tbg{background:hsl(var(--ah) calc(var(--k)*70%) 89%)!important}
+html.mat:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(.tb,.tb2) .tbg::before,html.mat:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(.tb,.tb2) .tbg::after{content:none!important}
+html.mat:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(.tb,.tb2) .tbg :is(.tbi,.tbt){background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
 </body></html>
